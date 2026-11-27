@@ -128,7 +128,7 @@ const startDay=id=>{const p=db.program.find(x=>x.id==id);db.draft={dayId:id,name
  ex:p.ex.map(e=>({name:e.name,m:e.m||'',fin:false,min:e.min,max:e.max,note:(last(e.name)||{}).note||'',sets:Array.from({length:e.sets},()=>({t:'Ç',w:'',r:'',rpe:0,done:false}))}))};save();wake();an='sr';render()};
 const sv=()=>{save();render()};
 let an='';const opn=i=>{db.draft.cur=i;db.draft.ex[i].fin=false;an='sr';scrollTo(0,0);sv()},bk=()=>{db.draft.cur=null;an='sl';scrollTo(0,0);sv()};
-const okEx=i=>{const e=db.draft.ex[i];if(!e.sets.some(s=>s.done)&&!confirm('Hiç set tamamlanmadı. Bu hareket atlansın mı?'))return;e.fin=true;db.draft.cur=null;an='sl';scrollTo(0,0);sv()};
+const okEx=i=>{const e=db.draft.ex[i];auto(i);if(!e.sets.some(s=>s.done)&&!confirm('Hiç set tamamlanmadı. Bu hareket atlansın mı?'))return;e.fin=true;db.draft.cur=null;an='sl';scrollTo(0,0);sv()};
 const inp=(i,j,k,el)=>{const s=S(i,j);s[k]=k=='w'?ik(el.value):el.value;if(k=='w'){const l=el.closest('.set').querySelector('.lb');if(l)l.textContent=lbT(s.w)}save()};
 const adj=(i,j,n)=>{const s=S(i,j);s.w=Math.max(0,(+s.w||+gh(i,j).w||0)+n*(U()=='lb'?5/K:2.5));sv()};
 const tg=(i,j)=>{const s=S(i,j);s.t=s.t=='Ç'?'I':'Ç';sv()};
@@ -137,10 +137,11 @@ const cp=(i,j)=>{const a=S(i,j-1),s=S(i,j);s.w=a.w;s.r=a.r;sv()};
 const del=(i,j)=>dw('Set silindi',()=>db.draft.ex[i].sets.splice(j,1));
 const addSet=i=>{db.draft.ex[i].sets.push({t:'Ç',w:'',r:'',rpe:0,done:false});sv()};
 const done=(i,j)=>{const s=S(i,j),g=gh(i,j);s.done=!s.done;
- if(s.done){if(s.w==='')s.w=g.w??'';if(s.r==='')s.r=g.r??'';db.draft.rest=Date.now()+(s.t=='I'?45:db.settings.rest)*1e3}
+ if(s.done){if(s.w==='')s.w=g.w??'';if(s.r==='')s.r=g.r??'';if(!(+s.r>0)){s.done=false;alert('Önce tekrar sayısını gir.');return}db.draft.rest=Date.now()+(s.t=='I'?45:db.settings.rest)*1e3}
  sv()};
+const auto=i=>db.draft.ex[i].sets.forEach((s,j)=>{if(!s.done&&+s.r>0){if(s.w==='')s.w=gh(i,j).w??'';s.done=true}});
 const cancel=()=>{if(confirm('Devam eden antrenman silinsin mi?')){db.draft=null;wl&&wl.release();sv()}};
-const finish=()=>{const d=db.draft;
+const finish=()=>{const d=db.draft;d.ex.forEach((_,i)=>auto(i));
  const ex=d.ex.map(e=>({name:e.name,m:e.m||'',note:e.note||'',sets:e.sets.filter(s=>s.done&&+s.r>0).map(s=>({t:s.t,w:+s.w||0,r:+s.r,rpe:s.rpe,n:s.n||''}))})).filter(e=>e.sets.length);
  if(!ex.length)return alert('Önce en az bir seti tamamla.');
  const prs=ex.filter(e=>{const p=Math.max(0,...db.logs.flatMap(l=>l.ex.filter(x=>x.name==e.name).map(x=>bestRM(x.sets))));return p>0&&bestRM(e.sets)>p}).map(e=>e.name);
