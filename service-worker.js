@@ -1,4 +1,4 @@
-const CACHE = 'fit-v1';
+const CACHE = 'fit-v2';
 const ASSETS = [
   './', './index.html', './manifest.json',
   'https://cdn.tailwindcss.com/3.4.17',
