@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Antrenman">
+<meta name="theme-color" content="#000000">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
+<title>Antrenman Takip</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{--c1:#1C1C1E;--c2:#2C2C2E;--g:#30D158;--b:#0A84FF;--r:#FF453A;--t2:#8E8E93;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:#000;color:#fff;margin:0}
+body{font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button{font-family:inherit;cursor:pointer;transition:transform .15s,opacity .15s}button:active{opacity:.6;transform:scale(.96)}
+input,select{-webkit-user-select:text;user-select:text;font-family:inherit;outline:0}
+#main{padding:calc(var(--st) + 10px) 16px calc(150px + var(--sb))}
+.lt{font-size:34px;font-weight:700;margin:8px 0 2px;letter-spacing:.3px}
+.sub{color:var(--t2);font-size:15px;margin:0 0 12px}
+.card{background:var(--c1);border-radius:14px;padding:14px;margin:0 0 12px;animation:up .3s}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.big{font-size:20px;font-weight:600}.grow{flex:1}.r{color:var(--r)!important}.row{padding:6px 0}
+.btn{background:var(--g);color:#000;font-weight:600;border-radius:12px;padding:10px 16px;border:0;font-size:16px}
+.w{width:100%;margin:6px 0;padding:14px;display:block}
+.pill{background:#30D1581f;color:var(--g);font-size:12px;font-weight:600;padding:3px 8px;border-radius:99px;white-space:nowrap}
+.link{background:0;border:0;color:var(--b);font-size:16px;padding:10px 0;display:block;width:100%;text-align:center}
+.set{border-top:.5px solid #38383A;padding:10px 0;transition:opacity .2s}.set.dn{opacity:.55}
+.set input,.in{background:var(--c2);border:0;border-radius:8px;color:#fff;font-size:17px;padding:9px 6px;text-align:center;width:100%;min-width:0}
+.in{text-align:left;padding:10px 12px;margin-bottom:8px}
+.tag,.sq,.ic{border:0;background:var(--c2);color:var(--t2);border-radius:8px;width:32px;height:32px;font-size:18px;font-weight:700;flex:none;padding:0}
+.tag.i{color:#FF9F0A}.tag.c{color:var(--g)}.ic{background:0;width:auto;padding:0 6px;font-size:14px;font-weight:500;color:var(--b)}
+.ck{width:36px;height:36px;border-radius:50%;border:2px solid #48484A;background:0;color:transparent;flex:none;font-weight:700}.dn .ck{background:var(--g);border-color:var(--g);color:#000}
+.chip{background:var(--c2);border:0;color:var(--t2);border-radius:99px;padding:5px 10px;font-size:13px}.chip.on{background:var(--b);color:#fff}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.g2 .card{margin:0}.g2 b{font-size:26px;display:block}
+.hm{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;grid-template-rows:repeat(7,auto);gap:3px}
+.hc{aspect-ratio:1;border-radius:3px;background:var(--c2)}.h1{background:#0e4429}.h2{background:#26a641}.h3{background:var(--g)}.fu{visibility:hidden}
+#nb{position:fixed;top:0;left:0;right:0;height:calc(var(--st) + 44px);padding-top:var(--st);display:flex;align-items:center;justify-content:center;font-weight:600;background:rgba(28,28,30,.72);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-bottom:.5px solid #ffffff26;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}#nb.on{opacity:1}
+#tb{position:fixed;bottom:0;left:0;right:0;display:flex;padding-bottom:var(--sb);background:rgba(28,28,30,.72);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-top:.5px solid #ffffff26;z-index:20}
+#tb button{flex:1;background:0;border:0;color:var(--t2);font-size:10px;padding:7px 0 5px;display:flex;flex-direction:column;align-items:center;gap:2px}#tb button.on{color:var(--g)}
+#tb svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#cap{position:fixed;left:50%;bottom:calc(64px + var(--sb));transform:translate(-50%,30px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:10px;background:rgba(44,44,46,.85);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:99px;padding:8px 10px 8px 18px;transition:.3s cubic-bezier(.32,.72,0,1);z-index:30;box-shadow:0 6px 24px #000a}
+#cap.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#cl{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--g);min-width:52px}
+#cap button{background:#ffffff1f;border:0;color:#fff;border-radius:99px;padding:7px 11px;font-size:14px}
+#ov{position:fixed;inset:0;background:#0008;opacity:0;pointer-events:none;transition:opacity .3s;z-index:40}
+#sb{position:fixed;left:0;right:0;bottom:0;max-height:90%;overflow:auto;background:var(--c1);border-radius:14px 14px 0 0;padding:8px 16px calc(18px + var(--sb));transform:translateY(105%);transition:transform .35s cubic-bezier(.32,.72,0,1);z-index:50}
+.so #ov{opacity:1;pointer-events:auto}.so #sb{transform:none}
+.grab{display:block;width:36px;height:5px;border-radius:3px;background:#48484A;margin:0 auto 12px}
+#card{width:270px;height:480px;margin:0 auto 12px;border-radius:22px;padding:26px;background:linear-gradient(160deg,#0b3d1c,#000 62%);display:flex;flex-direction:column;justify-content:center;gap:16px}
+.cb{color:var(--g);letter-spacing:3px;font-size:12px;font-weight:700}#card h2{font-size:42px;margin:0;line-height:1}.cs b{font-size:34px;display:block}.cs span{color:var(--t2);font-size:13px}
+.prs{background:#30D1581f;border-radius:12px;padding:10px;font-size:14px}
+</style>
+</head>
+<body>
+<div id="nb"><span id="nt"></span></div>
+<main id="main"></main>
+<div id="cap"><span id="cl">0:00</span><button onclick="rAdd(-15)">−15</button><button onclick="rAdd(15)">+15</button><button onclick="rAdd(-999)">Geç</button></div>
+<nav id="tb">
+<button onclick="go(0)"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>Antrenman</button>
+<button onclick="go(1)"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>Geçmiş</button>
+<button onclick="go(2)"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>İstatistikler</button>
+<button onclick="go(3)"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Programım</button>
+</nav>
+<div id="ov" onclick="closeSheet()"></div><div id="sb"></div>
+<script>
+const $=s=>document.querySelector(s),VER=2,KEY='fitdb',uid=()=>Math.random().toString(36).slice(2,9);
+const ds=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),today=()=>ds(new Date());
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fd=k=>new Date(k+'T00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});
+const fmt=s=>`${s/60|0}:${String(s%60).padStart(2,'0')}`,e1=(w,r)=>r<=1?w:w*(1+r/30);
+
+/* ---------- Veri katmanı (versiyonlu şema + migration) ---------- */
+const PPL=()=>[['Push',[['Bench Press',4],['Incline DB Press',3],['Overhead Press',3],['Lateral Raise',3],['Triceps Pushdown',3]]],
+['Pull',[['Barbell Row',4],['Lat Pulldown',3],['Seated Cable Row',3],['Face Pull',3],['Biceps Curl',3]]],
+['Legs',[['Squat',4],['Romanian Deadlift',3],['Leg Press',3],['Leg Curl',3],['Calf Raise',4]]]]
+.map(([name,ex])=>({id:uid(),name,ex:ex.map(([n,sets])=>({id:uid(),name:n,sets}))}));
+const MIG={1:d=>{d.settings={rest:90}}};           // v1 → v2
+const migrate=d=>{while(d.v<VER){MIG[d.v]&&MIG[d.v](d);d.v++}d.settings=d.settings||{rest:90};return d};
+const valid=d=>d&&typeof d=='object'&&Number.isInteger(d.v)&&d.v>=1&&d.v<=VER&&Array.isArray(d.program)&&Array.isArray(d.logs)&&Array.isArray(d.body)
+ &&d.program.every(p=>p&&typeof p.name=='string'&&Array.isArray(p.ex)&&p.ex.every(e=>e&&typeof e.name=='string'&&e.sets>0))
+ &&d.logs.every(l=>l&&/^\d{4}-\d\d-\d\d$/.test(l.date)&&Array.isArray(l.ex)&&l.ex.every(e=>Array.isArray(e.sets)&&e.sets.every(s=>isFinite(s.w)&&isFinite(s.r))));
+let db;try{db=JSON.parse(localStorage.getItem(KEY));if(!valid(db))throw 0}catch{db={v:1,program:PPL(),logs:[],body:[],draft:null}}
+migrate(db);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch{alert('Kayıt başarısız: depolama dolu olabilir. Yedek indirmeyi dene.')}};
+navigator.storage&&navigator.storage.persist&&navigator.storage.persist();
+addEventListener('pagehide',save);
+
+/* ---------- Yardımcılar ---------- */
+const last=n=>{for(let i=db.logs.length-1;i>=0;i--){const e=db.logs[i].ex.find(x=>x.name==n);if(e)return e}};
+const S=(i,j)=>db.draft.ex[i].sets[j],gh=(i,j)=>(last(db.draft.ex[i].name)||{sets:[]}).sets[j]||{};
+const vol=ex=>Math.round(ex.reduce((a,e)=>a+e.sets.filter(s=>s.t=='Ç').reduce((b,s)=>b+s.w*s.r,0),0));
+const sug=h=>{const s=h&&[...h.sets].reverse().find(x=>x.t=='Ç'&&x.w);if(!s)return'';
+ return s.rpe==3?'Aynı ağırlığı koru':(s.rpe==1||s.r>=10)?`+2.5 kg önerilir`:'+1 tekrar dene'};
+const bestRM=a=>Math.max(0,...a.filter(s=>s.t=='Ç'&&s.w>0).map(s=>e1(s.w,s.r)));
+
+/* ---------- Antrenman akışı ---------- */
+const startDay=id=>{const p=db.program.find(x=>x.id==id);db.draft={dayId:id,name:p.name,start:Date.now(),rest:0,
+ ex:p.ex.map(e=>({name:e.name,sets:Array.from({length:e.sets},()=>({t:'Ç',w:'',r:'',rpe:0,done:false}))}))};save();wake();render()};
+const sv=()=>{save();render()};
+const inp=(i,j,k,v)=>{S(i,j)[k]=v;save()};
+const adj=(i,j,n)=>{const s=S(i,j);s.w=Math.max(0,(+s.w||+gh(i,j).w||0)+n);sv()};
+const tg=(i,j)=>{const s=S(i,j);s.t=s.t=='Ç'?'I':'Ç';sv()};
+const rpe=(i,j,k)=>{const s=S(i,j);s.rpe=s.rpe==k?0:k;sv()};
+const cp=(i,j)=>{const a=S(i,j-1),s=S(i,j);s.w=a.w;s.r=a.r;sv()};
+const del=(i,j)=>{db.draft.ex[i].sets.splice(j,1);sv()};
+const addSet=i=>{db.draft.ex[i].sets.push({t:'Ç',w:'',r:'',rpe:0,done:false});sv()};
+const done=(i,j)=>{const s=S(i,j),g=gh(i,j);s.done=!s.done;
+ if(s.done){if(s.w==='')s.w=g.w??'';if(s.r==='')s.r=g.r??'';db.draft.rest=Date.now()+(s.t=='I'?45:db.settings.rest)*1e3}
+ sv()};
+const cancel=()=>{if(confirm('Devam eden antrenman silinsin mi?')){db.draft=null;wl&&wl.release();sv()}};
+const finish=()=>{const d=db.draft;
+ const ex=d.ex.map(e=>({name:e.name,sets:e.sets.filter(s=>s.done&&+s.r>0).map(s=>({t:s.t,w:+s.w||0,r:+s.r,rpe:s.rpe}))})).filter(e=>e.sets.length);
+ if(!ex.length)return alert('Önce en az bir seti tamamla.');
+ const prs=ex.filter(e=>{const p=Math.max(0,...db.logs.flatMap(l=>l.ex.filter(x=>x.name==e.name).map(x=>bestRM(x.sets))));return p>0&&bestRM(e.sets)>p}).map(e=>e.name);
+ const log={id:uid(),ts:Date.now(),date:today(),dayId:d.dayId,name:d.name,dur:Date.now()-d.start,vol:vol(ex),prs,ex};
+ db.logs.push(log);db.logs.sort((a,b)=>a.ts-b.ts);db.draft=null;wl&&wl.release();save();render();share(log)};
+
+/* ---------- Ekran kilidi (Wake Lock) ---------- */
+let wl;const wake=async()=>{try{if(db.draft&&!wl&&'wakeLock'in navigator){wl=await navigator.wakeLock.request('screen');wl.onrelease=()=>wl=null}}catch{}};
+document.addEventListener('visibilitychange',()=>document.visibilityState=='visible'&&wake());
+
+/* ---------- Dinlenme sayacı: Date.now() farkı, arka planda da doğru ---------- */
+const rAdd=n=>{const d=db.draft;if(!d)return;d.rest=n<-100?0:Math.max(Date.now(),d.rest||Date.now())+n*1e3;save()};
+setInterval(()=>{const d=db.draft,el=$('#el');if(d&&el)el.textContent='Süre '+fmt((Date.now()-d.start)/1e3|0);
+ const l=d&&d.rest?Math.ceil((d.rest-Date.now())/1e3):0;$('#cap').classList.toggle('on',l>0);
+ if(l>0)$('#cl').textContent=fmt(l);else if(d&&d.rest){d.rest=0;save();navigator.vibrate&&navigator.vibrate(300)}},300);
+
+/* ---------- Bottom sheet ---------- */
+const sheet=h=>{$('#sb').innerHTML='<i class="grab"></i>'+h;document.body.classList.add('so')};
+const closeSheet=()=>document.body.classList.remove('so');
+const byId=id=>db.logs.find(x=>x.id==id);
+
+/* ---------- Paylaşım kartı (9:16 → 1080×1920 PNG) ---------- */
+function share(l){const pr=l.prs||[];sheet(`<div id="card"><div class="cb">ANTRENMAN TAMAMLANDI</div><h2>${esc(l.name)}</h2><div class="sub">${fd(l.date)}</div>
+<div class="cs"><b>${l.vol.toLocaleString('tr-TR')}</b><span>kg toplam hacim</span></div><div class="cs"><b>${fmt(l.dur/1e3|0)}</b><span>süre</span></div>
+<div class="cs"><b>${l.ex.reduce((a,e)=>a+e.sets.length,0)}</b><span>set</span></div>
+${pr.length?`<div class="prs">🏆 Yeni kişisel rekor<br>${pr.map(esc).join('<br>')}</div>`:''}</div>
+<button class="btn w" onclick="png()">PNG Olarak Kaydet</button><button class="link" onclick="closeSheet()">Kapat</button>`)}
+async function png(){try{const c=await html2canvas($('#card'),{scale:4,backgroundColor:'#000'});
+ c.toBlob(async b=>{const f=new File([b],'antrenman.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name=='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='antrenman.png';a.click()})}catch{alert('Görsel oluşturulamadı (html2canvas yüklenmemiş olabilir).')}}
+
+/* ---------- Görünümler ---------- */
+function vWork(){const d=db.draft;
+ if(!d){const li=db.logs.at(-1),idx=li?(db.program.findIndex(p=>p.id==li.dayId)+1)%Math.max(1,db.program.length):0;
+  return `<h1 class="lt">Antrenman</h1><p class="sub">${new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'})}</p>`+
+  (db.program.map((p,i)=>`<div class="card flex justify-between items-center"><div><b class="big">${esc(p.name)}</b> ${i==idx?'<span class="pill">Sıradaki</span>':''}
+  <div class="sub" style="margin:2px 0 0">${p.ex.length} hareket, ${p.ex.reduce((a,e)=>a+e.sets,0)} set</div></div><button class="btn" onclick="startDay('${p.id}')">Başlat</button></div>`).join('')||'<p class="sub">Programım sekmesinden bir gün ekle.</p>')};
+ return `<h1 class="lt">${esc(d.name)}</h1><p class="sub" id="el"></p>`+d.ex.map((e,i)=>{const h=last(e.name),sg=sug(h);
+  return `<div class="card"><div class="flex justify-between items-center gap-2"><b>${esc(e.name)}</b>${sg?`<span class="pill">${sg}</span>`:''}</div>`+
+  e.sets.map((s,j)=>{const g=h&&h.sets[j]||{};
+   return `<div class="set${s.done?' dn':''}" data-k="${i},${j}"><div class="flex items-center gap-2 mt-2"><button class="tag ${s.t=='I'?'i':'c'}" onclick="tg(${i},${j})">${s.t}</button>
+   <button class="sq" onclick="adj(${i},${j},-2.5)">−</button><input type="number" inputmode="decimal" step="0.5" placeholder="${g.w??'kg'}" value="${s.w}" oninput="inp(${i},${j},'w',this.value)">
+   <button class="sq" onclick="adj(${i},${j},2.5)">+</button><input type="number" inputmode="numeric" placeholder="${g.r??'tekrar'}" value="${s.r}" oninput="inp(${i},${j},'r',this.value)">
+   <button class="ck" onclick="done(${i},${j})">✓</button></div>
+   <div class="flex items-center gap-2 mt-2">${['Kolay','İdeal','Tükeniş'].map((n,k)=>`<button class="chip${s.rpe==k+1?' on':''}" onclick="rpe(${i},${j},${k+1})">${n}</button>`).join('')}<span class="grow"></span>
+   ${j?`<button class="ic" onclick="cp(${i},${j})">Üsttekini kopyala</button>`:''}<button class="ic r" onclick="del(${i},${j})">Sil</button></div></div>`}).join('')+
+  `<button class="link" onclick="addSet(${i})">Set ekle</button></div>`}).join('')+
+  `<button class="btn w" onclick="finish()">Antrenmanı Bitir</button><button class="link r" onclick="cancel()">Antrenmanı İptal Et</button>`}
+
+const wkOf=k=>{const d=new Date(k+'T00:00');return ds(new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7))};
+function vHist(){const v={};db.logs.forEach(l=>v[l.date]=(v[l.date]||0)+l.vol);
+ const n=new Date(),m0=new Date(n.getFullYear(),n.getMonth(),n.getDate()-(n.getDay()+6)%7-17*7);let cells='';
+ for(let i=0;i<126;i++){const d=new Date(m0.getFullYear(),m0.getMonth(),m0.getDate()+i),k=ds(d),x=v[k]?1+(v[k]>5000)+(v[k]>10000):0;cells+=`<i class="hc h${x}${d>n?' fu':''}"></i>`}
+ const wk=new Set(db.logs.map(l=>wkOf(l.date)));let st=0,c=new Date(wkOf(today())+'T00:00');if(!wk.has(ds(c)))c.setDate(c.getDate()-7);while(wk.has(ds(c))){st++;c.setDate(c.getDate()-7)}
+ const b=db.body.slice(-4).reverse();
+ return `<h1 class="lt">Geçmiş</h1><div class="g2"><div class="card"><b>${st}</b><span class="sub">haftalık seri</span></div><div class="card"><b>${db.logs.length}</b><span class="sub">antrenman</span></div></div>
+ <div class="card"><div class="hm">${cells}</div><p class="sub" style="margin:8px 0 0">Son 18 hafta. Koyu yeşil daha yüksek hacim demek.</p></div>
+ <div class="card"><div class="flex justify-between items-center"><b class="big">Vücut Ölçüleri</b><button class="link" style="width:auto;padding:0" onclick="bodySheet()">Ölçü ekle</button></div>
+ ${b.map(x=>`<div class="flex justify-between sub" style="margin:6px 0 0"><span>${fd(x.d)}</span><span>${x.kg??'–'} kg · bel ${x.bel??'–'} · göğüs ${x.gogus??'–'}</span></div>`).join('')||'<p class="sub" style="margin:6px 0 0">Haftada bir kilo ve ölçülerini kaydet.</p>'}</div>`+
+ [...db.logs].reverse().map(l=>`<div class="card flex justify-between items-center" onclick="detail('${l.id}')"><div><b>${esc(l.name)}</b><div class="sub" style="margin:0">${fd(l.date)} · ${fmt(l.dur/1e3|0)}</div></div><span class="sub" style="margin:0">${l.vol.toLocaleString('tr-TR')} kg ›</span></div>`).join('')}
+function detail(id){const l=byId(id);sheet(`<h2 class="big">${esc(l.name)}</h2><p class="sub">${fd(l.date)} · ${fmt(l.dur/1e3|0)} · ${l.vol} kg</p>
+ ${l.ex.map(e=>`<div class="row"><b>${esc(e.name)}</b><div class="sub" style="margin:0">${e.sets.map(s=>`${s.t=='I'?'I ':''}${s.w}×${s.r}`).join(' · ')}</div></div>`).join('')}
+ <button class="btn w" onclick="share(byId('${id}'))">Paylaşım Kartı</button><button class="link r" onclick="delLog('${id}')">Antrenmanı Sil</button>`)}
+const delLog=id=>{if(confirm('Bu antrenman silinsin mi?')){db.logs=db.logs.filter(x=>x.id!=id);save();closeSheet();render()}};
+function bodySheet(){const b=db.body.at(-1)||{};sheet(`<h2 class="big">Vücut Ölçüsü</h2>`+[['kg','Kilo (kg)'],['bel','Bel (cm)'],['gogus','Göğüs (cm)']].map(([k,l])=>
+ `<label class="sub">${l}<input id="b_${k}" class="in" type="number" inputmode="decimal" step="0.1" placeholder="${b[k]??''}"></label>`).join('')+`<button class="btn w" onclick="bsave()">Kaydet</button>`)}
+function bsave(){const e={d:today()};['kg','bel','gogus'].forEach(k=>{const v=parseFloat($('#b_'+k).value);if(v>0)e[k]=v});if(Object.keys(e).length<2)return;
+ db.body=db.body.filter(x=>x.d!=e.d);db.body.push(e);db.body.sort((a,b)=>a.d<b.d?-1:1);save();closeSheet();render()}
+
+let sel,chart;
+function vStats(){const names=[...new Set(db.logs.flatMap(l=>l.ex.map(e=>e.name)))];
+ if(!names.length)return `<h1 class="lt">İstatistikler</h1><p class="sub">İlk antrenmanını bitirdiğinde gelişim grafiklerin burada görünür.</p>`;
+ sel=names.includes(sel)?sel:names[0];const rm=Math.max(...db.logs.flatMap(l=>l.ex.filter(e=>e.name==sel).map(e=>bestRM(e.sets))));
+ return `<h1 class="lt">İstatistikler</h1><div class="g2"><div class="card"><b>${(db.logs.reduce((a,l)=>a+l.vol,0)/1e3).toFixed(1)} t</b><span class="sub">toplam tonaj</span></div>
+ <div class="card"><b>${rm.toFixed(1)}</b><span class="sub">en iyi 1RM (kg)</span></div></div>
+ <div class="card"><select class="in" onchange="sel=this.value;render()">${names.map(n=>`<option ${n==sel?'selected':''}>${esc(n)}</option>`).join('')}</select><div style="height:250px"><canvas id="ch"></canvas></div>
+ <p class="sub" style="margin:8px 0 0">1RM, Epley formülüyle hesaplanır: ağırlık × (1 + tekrar / 30).</p></div>`}
+function draw(){if(typeof Chart=='undefined'||!$('#ch'))return;
+ const p=db.logs.filter(l=>l.ex.some(e=>e.name==sel)).map(l=>{const s=l.ex.find(e=>e.name==sel).sets;return{d:l.date.slice(5),m:+bestRM(s).toFixed(1),v:s.filter(x=>x.t=='Ç').reduce((a,x)=>a+x.w*x.r,0)}});
+ const tk={ticks:{color:'#8E8E93'}};chart&&chart.destroy();
+ chart=new Chart($('#ch'),{type:'line',data:{labels:p.map(x=>x.d),datasets:[{label:'1RM (kg)',data:p.map(x=>x.m),borderColor:'#30D158',backgroundColor:'#30D15830',fill:true,tension:.35,pointRadius:3},
+ {label:'Hacim (kg)',data:p.map(x=>x.v),borderColor:'#0A84FF',borderDash:[4,4],tension:.35,pointRadius:2,yAxisID:'y1'}]},
+ options:{maintainAspectRatio:false,plugins:{legend:{labels:{color:'#8E8E93',boxWidth:12}}},scales:{x:{...tk,grid:{display:false}},y:{...tk,grid:{color:'#2C2C2E'}},y1:{...tk,position:'right',grid:{display:false}}}}})}
+
+const ps=(i,j,n)=>{const e=db.program[i].ex[j];e.sets=Math.max(1,e.sets+n);sv()},pdel=(i,j)=>{db.program[i].ex.splice(j,1);sv()};
+const padd=i=>{db.program[i].ex.push({id:uid(),name:'Yeni hareket',sets:3});sv()},aday=()=>{db.program.push({id:uid(),name:'Yeni gün',ex:[]});sv()};
+const dday=i=>{if(confirm('Bu gün programdan silinsin mi? Geçmiş kayıtların korunur.')){db.program.splice(i,1);sv()}};
+function vProg(){return `<h1 class="lt">Programım</h1><p class="sub">Günleri ve hedef set sayılarını düzenle.</p>`+
+ db.program.map((p,i)=>`<div class="card"><input class="in big" value="${esc(p.name)}" onchange="db.program[${i}].name=this.value;save()">`+
+ p.ex.map((e,j)=>`<div class="flex items-center gap-2 row"><input class="in grow" style="margin:0;font-size:16px" value="${esc(e.name)}" onchange="db.program[${i}].ex[${j}].name=this.value;save()">
+ <button class="sq" onclick="ps(${i},${j},-1)">−</button><b style="width:18px;text-align:center">${e.sets}</b><button class="sq" onclick="ps(${i},${j},1)">+</button><button class="ic r" onclick="pdel(${i},${j})">Sil</button></div>`).join('')+
+ `<button class="link" onclick="padd(${i})">Hareket ekle</button><button class="link r" onclick="dday(${i})">Günü sil</button></div>`).join('')+
+ `<button class="btn w" onclick="aday()">Gün ekle</button>
+ <h1 class="lt" style="font-size:24px;margin-top:22px">Ayarlar ve Yedek</h1>
+ <div class="card"><label class="sub">Varsayılan dinlenme süresi</label><select class="in" style="margin:0" onchange="db.settings.rest=+this.value;save()">${[60,90,120,180].map(n=>`<option value="${n}" ${db.settings.rest==n?'selected':''}>${n} sn</option>`).join('')}</select></div>
+ <button class="btn w" onclick="exp()">Tam Yedeği İndir (JSON)</button>
+ <label class="btn w" style="background:var(--c1);color:var(--b);text-align:center">Yedek Yükle<input type="file" accept=".json,application/json" hidden onchange="imp(this.files[0]);this.value=''"></label>`}
+function exp(){const b=new Blob([JSON.stringify(db,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`fitness-yedek-${today()}.json`;a.click()}
+function imp(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!valid(d))throw 0;
+ if(!confirm(`Yedek: ${d.logs.length} antrenman, ${d.program.length} gün. Mevcut veriler bununla değiştirilsin mi?`))return;
+ db=migrate(d);db.draft=null;save();render()}catch{alert('Yedek dosyası bozuk veya uyumsuz. Mevcut verilerine dokunulmadı.')}};r.readAsText(f)}
+
+/* ---------- Render, gezinme, başlık ---------- */
+let tab=0;const V=[vWork,vHist,vStats,vProg],T=['Antrenman','Geçmiş','İstatistikler','Programım'];
+function render(){$('#main').innerHTML=V[tab]();document.querySelectorAll('#tb button').forEach((b,i)=>b.classList.toggle('on',i==tab));$('#nt').textContent=T[tab];if(tab==2)draw()}
+const go=i=>{tab=i;scrollTo(0,0);render()};
+addEventListener('scroll',()=>$('#nb').classList.toggle('on',scrollY>44),{passive:true});
+/* sola kaydırarak set silme */
+let tx;document.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+document.addEventListener('touchend',e=>{const s=e.target.closest&&e.target.closest('.set');if(s&&tx-e.changedTouches[0].clientX>90){const[i,j]=s.dataset.k.split(',');del(+i,+j)}},{passive:true});
+/* apple-touch-icon (canvas ile üretilir) */
+(()=>{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');x.fillStyle='#30D158';x.fillRect(0,0,180,180);x.strokeStyle='#000';x.lineWidth=13;x.lineCap='round';x.beginPath();
+ [[53,67,53,113],[127,67,127,113],[35,79,35,101],[145,79,145,101],[53,90,127,90]].forEach(([a,b,p,q])=>{x.moveTo(a,b);x.lineTo(p,q)});x.stroke();
+ const l=document.createElement('link');l.rel='apple-touch-icon';l.href=c.toDataURL();document.head.append(l)})();
+render();wake();
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js').catch(()=>{}));
+</script>
+</body>
+</html>
