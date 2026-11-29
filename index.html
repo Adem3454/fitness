@@ -66,7 +66,7 @@ body{overflow-x:hidden}
 .bar{height:8px;border-radius:4px;background:var(--c2);overflow:hidden;flex:1}.bar i{display:block;height:100%;background:var(--g);border-radius:4px}
 .back{background:0;border:0;color:var(--b);font-size:17px;padding:4px 0 8px;display:block}
 .sh .card{background:var(--c2)}
-.bm{perspective:1000px;height:390px;display:flex;justify-content:center;margin:10px 0;background:radial-gradient(ellipse at 50% 28%,#3d3d44,#1c1c1e 72%);border-radius:14px;touch-action:pan-y}
+.bm{height:460px;margin:10px 0;background:radial-gradient(ellipse at 50% 30%,#3d3d44,#1c1c1e 75%);border-radius:14px;overflow:hidden}#mc{display:block;touch-action:pan-y;cursor:grab}
 .fp{position:relative;width:195px;height:100%;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .7s cubic-bezier(.32,.72,0,1)}.fp.bk{transform:rotateY(180deg)}
 .ff,.fb{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}.fb{transform:rotateY(180deg)}.ff svg,.fb svg{width:100%;height:100%}
 .mz{animation:mz .5s backwards;transition:opacity .25s}@keyframes mz{from{opacity:0}}
@@ -225,31 +225,102 @@ const BK=[['Lat','M139 104Q143 120 135 144Q127 166 116 178Q106 172 103 152Q112 1
 ['Gluteus Medius','M104 198Q120 196 134 204Q132 214 120 217Q108 214 104 198Z'],['Gluteus Maximus','M101 216Q118 216 134 220Q138 234 130 244Q114 252 101 242Z'],
 ['Semitendinosus','M104 248Q116 246 126 250Q128 272 126 296Q120 302 114 298Q110 272 104 248Z'],['Biceps Femoris','M128 250Q138 256 138 278Q138 292 134 300Q130 300 127 296Q130 272 128 250Z'],
 ['Gastroknemius','M108 316Q116 310 122 318Q124 342 120 362Q114 368 110 360Q106 338 108 316Z'],['Gastroknemius','M126 316Q134 312 138 322Q139 344 134 364Q128 368 124 360Q122 338 126 316Z'],['Soleus','M112 366Q122 370 130 366Q130 376 126 384Q118 386 114 382Z']];
-const FRn=new Set(FR.map(x=>x[0])),BKn=new Set(BK.map(x=>x[0]));
+const FRn=new Set(FR.map(x=>x[0])),BKn=new Set(BK.map(x=>x[0])),ALLM=Object.values(MG).flat(),MI=Object.fromEntries(ALLM.map((m,i)=>[m,i]));
 const hc=(H,m,mx)=>H[m]?`hsl(${Math.round(150-140*Math.min(1,H[m].sc/mx))} 80% 47%)`:'#38383d';
-const half=(R,H,mx)=>SIL.map(d=>`<path d="${d}" fill="#222224" stroke="#35353a" stroke-width=".8"/>`).join('')+R.map(([m,d],i)=>`<g class="mz" data-m="${m}" style="animation-delay:${i*24}ms"><path d="${d}" fill="${hc(H,m,mx)}" stroke="#141416" stroke-width=".8" stroke-linejoin="round"/><path d="${d}" fill="url(#sh)" style="pointer-events:none"/></g>`).join('');
-const fig=(R,H,mx)=>{const g=half(R,H,mx);return `<svg viewBox="0 0 200 410" onclick="selM(event)"><ellipse cx="100" cy="28" rx="15" ry="19" fill="#222224" stroke="#35353a" stroke-width=".8"/><path d="M92 44H108V58H92Z" fill="#222224"/><g>${g}</g><g transform="translate(200 0) scale(-1 1)">${g}</g></svg>`};
-let face='f',sm='',bx=0;
-const flip=f=>{face=f||(face=='f'?'b':'f');$('#bm .fp').classList.toggle('bk',face=='b');$('#sf').classList.toggle('on',face=='f');$('#sb2').classList.toggle('on',face=='b')};
-const pick=m=>{sm=sm==m?'':m;if(sm){if(face=='f'&&!FRn.has(sm))flip('b');else if(face=='b'&&!BKn.has(sm))flip('f')}
- document.querySelectorAll('#bm [data-m]').forEach(e=>e.classList.toggle('sel',e.dataset.m==sm));document.querySelectorAll('[data-r]').forEach(e=>e.classList.toggle('on',e.dataset.r==sm));
- $('#bm').classList.toggle('hs',!!sm);$('#mi').innerHTML=mInfo(sm)};
-const selM=ev=>{const g=ev.target.closest('[data-m]');pick(g?g.dataset.m:'')};
-const mInfo=m=>{if(!m)return `<div class="mi"><span class="sub" style="margin:0">Bir kasa dokun, bu antrenmandaki yükünü gör.</span></div>`;
- const l=byId(cl),H=heat(l),mx=Math.max(1,...Object.values(H).map(x=>x.sc)),h=H[m],col=hc(H,m,mx),pc=h?Math.round(h.sc/mx*100):0,
- ex=l.ex.map(e=>{const{p,s}=acts(e),r=p.includes(m)?'Ana':s.includes(m)?'Yardımcı':'',n=e.sets.filter(x=>x.t=='Ç').length;return r&&n?{n:e.name,r,c:n,b:best(e)}:null}).filter(Boolean);
- return `<div class="mi"><div class="flex items-center gap-2"><i style="width:12px;height:12px;border-radius:50%;background:${col}"></i><b class="big">${m}</b><span class="mt" style="margin:0">${parent(m)}</span><span class="grow"></span><b style="color:${col};font-size:20px">%${pc}</b></div>
- <div class="bar" style="margin:8px 0"><i style="width:${pc}%;background:${col}"></i></div>
- <div class="sub" style="margin:0 0 6px;font-size:13px">${h?`${h.ps} ana · ${h.ss} yardımcı set. Yüzde, bu antrenmanda en çok yüklenen kasa göre.`:'Bu antrenmanda çalışmadı.'}</div>
- ${ex.map(x=>`<div class="flex justify-between" style="padding:3px 0;font-size:15px"><span>${esc(x.n)}</span><span class="sub" style="margin:0">${x.r} · ${x.c} set${x.b?` · ${dv(x.b.w)}×${x.b.r}`:''}</span></div>`).join('')}</div>`};
-const muscleCard=(l,H,mx)=>{const sc=S=>[...S].reduce((a,m)=>a+(H[m]?H[m].sc:0),0);face=sc(BKn)>sc(FRn)?'b':'f';sm='';
- const rows=Object.entries(H).sort((a,b)=>b[1].sc-a[1].sc).slice(0,10);
- return `<div class="card"><svg width="0" height="0" style="position:absolute"><defs><linearGradient id="sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient></defs></svg>
- <div class="flex items-center justify-between"><b class="big">Çalışan Kaslar</b><div class="seg" style="margin:0;width:130px"><button id="sf" class="${face=='f'?'on':''}" onclick="flip('f')">Ön</button><button id="sb2" class="${face=='b'?'on':''}" onclick="flip('b')">Arka</button></div></div>
- <div id="bm" class="bm" ontouchstart="bx=event.touches[0].clientX" ontouchend="Math.abs(event.changedTouches[0].clientX-bx)>50&&flip()"><div class="fp${face=='b'?' bk':''}"><div class="ff">${fig(FR,H,mx)}</div><div class="fb">${fig(BK,H,mx)}</div></div></div>
- <div class="lg"></div><div class="flex justify-between sub" style="margin:2px 0 6px;font-size:12px"><span>Hafif</span><span>Kaydırarak çevir, kasa dokun</span><span>Yoğun</span></div>
- <div id="mi">${mInfo('')}</div>
- ${rows.map(([m,h])=>`<div class="flex items-center gap-2 mr" data-r="${m}" onclick="pick('${m}')"><i style="width:10px;height:10px;border-radius:50%;background:${hc(H,m,mx)}"></i><span class="grow">${m} <span class="sub" style="margin:0">· ${parent(m)}</span></span><span class="sub" style="margin:0">${h.ps?h.ps+' ana':''}${h.ps&&h.ss?' · ':''}${h.ss?h.ss+' yardımcı':''}</span></div>`).join('')}</div>`};
+const lvl=p=>p<30?'Hafif':p<60?'Orta':p<85?'Yoğun':'Çok yoğun';
+const FN={'Üst Göğüs':'Kolu öne ve yukarı kaldırır. Eğimli itişlerde öne çıkar.','Orta Göğüs':'Kolu öne iter, gövdeye çeker. Düz bench press in ana kasıdır.','Alt Göğüs':'Kolu aşağı ve içe çeker. Dips ve decline itişlerde çalışır.','Serratus':'Kürek kemiğini öne döndürür, itişlerde omzu sabitler.',
+'Lat':'Kolu aşağı ve geriye çeker. Barfiks ve çekişlerin ana kasıdır.','Üst Trapez':'Omuzları yukarı kaldırır. Shrug hareketinin ana kasıdır.','Orta Trapez':'Kürek kemiklerini birbirine yaklaştırır. Row ve face pull.','Alt Trapez':'Kürek kemiklerini aşağı çeker, üst sırt duruşunu destekler.','Orta Sırt':'Kürek kemiklerini omurgaya çeker (rhomboid). Row hareketlerinde çalışır.','Alt Sırt':'Omurgayı dik tutar ve uzatır. Deadlift ve hiperekstansiyonda çalışır.',
+'Ön Omuz':'Kolu öne kaldırır. Bütün itişlerde yardım eder.','Yan Omuz':'Kolu yana kaldırır. Omuz genişliğini veren kastır.','Arka Omuz':'Kolu geriye açar. Face pull ve arka omuz hareketleri.','Rotator Manşet':'Omuz eklemini stabilize eder, kolun iç ve dış rotasyonunu sağlar.',
+'Biseps':'Dirseği büker, bileği çevirir. Çekişlerde yardımcıdır.','Brakialis':'Dirseği büker, kolun kalınlığına katkı verir. Hammer curl de öne çıkar.','Triseps Uzun Baş':'Dirseği uzatır, kolu geriye çeker. Başın üstü hareketlerde gerilir.','Triseps Yan Baş':'Dirseği uzatır. Pushdown ve itişlerde yoğun çalışır.','Ön Kol':'Bilek ve parmakları büker. Tutuş gücünü belirler.',
+'Rectus Femoris':'Dizi uzatır, kalçayı büker. Leg extension da öne çıkar.','Vastus Lateralis':'Dizi uzatan dış uyluk kası. Squat ve leg press te yoğun çalışır.','Vastus Medialis':'Dizi uzatan iç uyluk (damla) kası. Dizin stabilitesine katkı verir.','Biceps Femoris':'Dizi büker, kalçayı geriye uzatır. Arka uyluğun dış kası.','Semitendinosus':'Dizi büker, kalçayı uzatır. Arka uyluğun iç kası.',
+'Gluteus Maximus':'Kalçayı uzatan en büyük kas. Squat, deadlift ve hip thrust.','Gluteus Medius':'Bacağı yana açar, pelvisi stabilize eder. Tek bacak hareketleri.','İç Bacak':'Bacağı içe çeker (adduktör). Squat ve lunge da yardımcıdır.','Gastroknemius':'Ayak bileğini uzatır, dizi hafif büker. Ayakta baldır hareketleri.','Soleus':'Bükük dizle ayak bileğini uzatır. Oturarak baldır hareketi.',
+'Üst Karın':'Gövdeyi öne büker. Crunch ve çekişlerde gövdeyi sabitler.','Alt Karın':'Pelvisi yukarı döndürür. Bacak kaldırma hareketlerinde öne çıkar.','Yan Karın':'Gövdeyi yana ve döndürerek büker, omurgayı korur.'};
+
+/* ---------- 3B kas modeli: küçük, kendi yazdığım bir render motoru ---------- */
+const flat=d=>{const t=d.match(/[MLHVQZ]|-?\d+\.?\d*/g);let i=0,c,cur=[0,0],p=[];while(i<t.length){if(/[A-Z]/.test(t[i]))c=t[i++];if(c=='Z')continue;
+ if(c=='M'||c=='L'){cur=[+t[i],+t[i+1]];i+=2;p.push(cur)}else if(c=='H'){cur=[+t[i++],cur[1]];p.push(cur)}else if(c=='V'){cur=[cur[0],+t[i++]];p.push(cur)}
+ else{const[a,b,x,y]=t.slice(i,i+4).map(Number);i+=4;for(let k=1;k<=6;k++){const u=k/6;p.push([(1-u)**2*cur[0]+2*(1-u)*u*a+u*u*x,(1-u)**2*cur[1]+2*(1-u)*u*b+u*u*y])}cur=[x,y]}}return p};
+const pip=(p,x,y)=>{let r=0;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>y)!=(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])r=!r;return r};
+const DF=FR.map(([m,d])=>[MI[m],flat(d)]),DB=BK.map(([m,d])=>[MI[m],flat(d)]);
+const look=(D,x,y)=>{for(let i=D.length-1;i>=0;i--)if(pip(D[i][1],x,y))return D[i][0];return -1};
+/* kesit tabloları: [y, merkez x, yarıçap x, yarıçap z, merkez z] */
+const GEO={t:[[48,0,9,8,0],[54,0,14,10,0],[60,0,26,12,0],[66,0,37,14,.5],[72,0,40.5,16,1],[82,0,41,19.5,1.5],[96,0,41,21.5,2],[110,0,39.5,21,2],[124,0,36,18,1.5],[140,0,34,16,1],[160,0,32.5,15.5,.5],[180,0,31,15.5,0],[196,0,33,17,-1],[208,0,35,19,-2.5],[220,0,35.5,19.5,-3]],
+ nk:[[42,0,7,7.5,0],[58,0,8,8.5,0]],ua:[[64,47,8,7,0],[72,50,12,11,0],[86,51.5,11.5,10.5,0],[100,52,10,9.5,0],[118,52.5,8.5,8.5,0],[132,53,8,8,0],[148,52.5,7.5,7.5,0]],
+ fa:[[148,52.5,7.5,7.5,0],[170,55,8,8,0],[192,57,7,7,0],[212,61,5.5,5.5,0],[226,64,4.5,4.5,0]],hn:[[226,64,4.5,4.5,0],[232,65.5,5.5,3.8,0],[240,67.5,5,3,0],[248,69,2,1.8,0]],
+ th:[[214,19,18,20,-3],[230,20,18,19,-2],[255,21.5,17,16.5,0],[280,23,15,14,1],[294,23,12.5,12.5,0]],sh:[[294,23,12.5,12.5,0],[304,23.5,12.5,12,0],[322,25,13.5,12.5,-2],[350,25.5,10.5,9,-1],[372,26,7,6.5,0],[384,26,6,6,0]],
+ ft:[[380,26,6,6,0],[392,26,7,8,3],[400,26,6.5,10,6],[404,26,3,4,8]],hd:Array.from({length:13},(_,k)=>{const y=7+k*3.2,u=(y-26)/19,r=Math.sqrt(Math.max(0,1-u*u));return[y,0,15*r,16*r,2]})};
+const lp=(T,y)=>{let i=1;while(i<T.length-1&&y>T[i][0])i++;const a=T[i-1],b=T[i],u=Math.min(1,Math.max(0,(y-a[0])/(b[0]-a[0]||1)));return[1,2,3,4].map(k=>a[k]+(b[k]-a[k])*u)};
+const M3={};
+function build(){if(M3.n)return;const V=[],Q=[],C=[],N=[],Mu=[],Ed=[],G=[];
+ const part=(T,st,S,sd,deco)=>{const ys=[];for(let y=T[0][0];y<T.at(-1)[0]-.01;y+=st)ys.push(y);ys.push(T.at(-1)[0]);const base=V.length/3,rc=[];
+  ys.forEach(y=>{const[cx,rx,rz,cz]=lp(T,y);rc.push([sd*cx,cz]);for(let j=0;j<S;j++){const t=j*6.28319/S;V.push(sd*(cx+rx*Math.sin(t)),y,cz+rz*Math.cos(t))}});
+  const g=[];for(let i=0;i<ys.length-1;i++){const row=[];for(let j=0;j<S;j++){const I=[base+i*S+j,base+i*S+(j+1)%S,base+(i+1)*S+(j+1)%S,base+(i+1)*S+j],P=I.map(k=>[V[k*3],V[k*3+1],V[k*3+2]]),
+   cn=[0,1,2].map(k=>(P[0][k]+P[1][k]+P[2][k]+P[3][k])/4),u=P[2].map((v,k)=>v-P[0][k]),w=P[3].map((v,k)=>v-P[1][k]);
+   let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];const o=[cn[0]-(rc[i][0]+rc[i+1][0])/2,cn[2]-(rc[i][1]+rc[i+1][1])/2];
+   if(n[0]*o[0]+n[2]*o[1]<0)n=n.map(v=>-v);const L=Math.hypot(...n)||1;n=n.map(v=>v/L);
+   Q.push(...I);C.push(...cn);N.push(...n);Mu.push(deco?look(n[2]>0?DF:DB,100+Math.abs(cn[0]),cn[1]):-1);Ed.push(0);row.push(Mu.length-1)}g.push(row)}G.push(g)};
+ part(GEO.t,2.2,72,1,1);part(GEO.hd,3.2,20,1,0);part(GEO.nk,4,16,1,0);
+ [1,-1].forEach(sd=>{part(GEO.ua,2.5,24,sd,1);part(GEO.fa,2.5,20,sd,1);part(GEO.hn,3,12,sd,0);part(GEO.th,2.5,28,sd,1);part(GEO.sh,2.5,24,sd,1);part(GEO.ft,3,12,sd,0)});
+ G.forEach(g=>g.forEach((row,i)=>row.forEach((q,j)=>{const m=Mu[q];if(m<0)return;const S=row.length;for(const[di,dj]of[[-1,0],[1,0],[0,-1],[0,1]]){const r2=g[i+di];if(r2&&Mu[r2[(j+dj+S)%S]]!=m){Ed[q]=1;break}}})));
+ const my=Array(ALLM.length).fill(0),mc=my.slice();for(let q=0;q<Mu.length;q++)if(Mu[q]>=0){my[Mu[q]]+=C[q*3+1];mc[Mu[q]]++}
+ Object.assign(M3,{V:Float32Array.from(V),Q:Int32Array.from(Q),C:Float32Array.from(C),N:Float32Array.from(N),Mu:Int8Array.from(Mu),Ed:Uint8Array.from(Ed),n:Mu.length,my:my.map((v,m)=>mc[m]?v/mc[m]:215),dep:new Float32Array(Mu.length),ht:new Float32Array(Mu.length*9)})}
+const hs=(h,s,l)=>{const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return 255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))};return[f(0),f(8),f(4)]};
+const SK=[40,40,46],GR=[94,94,106],M={phi:0,v:0,z:1,zt:1,yc:215,yt:215,sel:-1,rev:0,col:[],on:0,nh:0,lab:null};
+let sm='';
+const rr=(c,x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
+function drawM(ts){const c=M.ctx,B=M3,W=M.cw,Hh=M.ch,sc=M.sc*M.z,sp=Math.sin(M.phi),cp=Math.cos(M.phi),X=W/2,Y=Hh/2,yc=M.yc,pulse=(Math.sin(ts/240)+1)/2,S=M.sel,col=M.col,rv=1-Math.pow(1-M.rev,3);
+ const hq=!(M.drag||M.v||M.tp!=null);c.clearRect(0,0,W,Hh);
+ const gy=Y+(404-yc)*sc,rx=86*sc,ry=16*sc;let g=c.createRadialGradient(X,gy,2,X,gy,rx*1.2);g.addColorStop(0,'rgba(48,209,88,.22)');g.addColorStop(1,'rgba(48,209,88,0)');
+ c.fillStyle=g;c.beginPath();c.ellipse(X,gy,rx*1.2,ry*1.4,0,0,6.2832);c.fill();c.strokeStyle='rgba(255,255,255,.2)';c.lineWidth=1;c.beginPath();c.ellipse(X,gy,rx,ry,0,0,6.2832);c.stroke();
+ for(let k=0;k<48;k++){const a=M.phi+k*.1309;c.fillStyle=Math.cos(a)>0?'rgba(255,255,255,.6)':'rgba(255,255,255,.16)';c.fillRect(X+rx*Math.sin(a)-.8,gy+ry*Math.cos(a)-.8,1.6,k%6?1.6:3.2)}
+ c.fillStyle='rgba(0,0,0,.45)';c.beginPath();c.ellipse(X,gy,rx*.55,ry*.6,0,0,6.2832);c.fill();
+ for(let m=0;m<ALLM.length;m++){const h=M.heat[ALLM[m]];if(!h){col[m]=GR;continue}const hot=hs(150-140*Math.min(1,h.sc/M.mx),.8,.47);col[m]=[GR[0]+(hot[0]-GR[0])*rv,GR[1]+(hot[1]-GR[1])*rv,GR[2]+(hot[2]-GR[2])*rv]}
+ const vis=[];for(let q=0;q<B.n;q++){const nz=-B.N[q*3]*sp+B.N[q*3+2]*cp;if(nz>.03){vis.push(q);B.dep[q]=-B.C[q*3]*sp+B.C[q*3+2]*cp}}
+ vis.sort((a,b)=>B.dep[a]-B.dep[b]);M.nh=0;let ax=0,ay=0,an=0;
+ for(const q of vis){const m=B.Mu[q],bc=m<0?SK:col[m],nx=B.N[q*3]*cp+B.N[q*3+2]*sp,ny=B.N[q*3+1],nz=-B.N[q*3]*sp+B.N[q*3+2]*cp;
+  const lm=Math.max(0,-.45*nx-.55*ny+.7*nz);let f=.36+.64*lm+.2*Math.pow(1-nz,3),w=m>=0?.2*Math.pow(lm,12):0;
+  if(B.Ed[q]&&m>=0)f*=.7;if(S>=0){if(m==S){f=f*1.08+.14+.1*pulse;w+=B.Ed[q]?.35:.08}else{f*=.42;w=0}}
+  const r=Math.min(255,bc[0]*f+w*255),gg=Math.min(255,bc[1]*f+w*255),b=Math.min(255,bc[2]*f+w*255),k=q*4,o=M.nh*9;
+  const col2=`rgb(${r|0},${gg|0},${b|0})`;c.fillStyle=col2;c.strokeStyle=col2;c.lineWidth=.7;c.beginPath();B.ht[o]=q;let mx=0,my=0;
+  for(let v=0;v<4;v++){const i=B.Q[k+v],x=B.V[i*3],y=B.V[i*3+1],z=B.V[i*3+2],px=X+(x*cp+z*sp)*sc,py=Y+(y-yc)*sc;v?c.lineTo(px,py):c.moveTo(px,py);B.ht[o+1+v*2]=px;B.ht[o+2+v*2]=py;mx+=px;my+=py}
+  c.closePath();c.fill();if(hq)c.stroke();M.nh++;if(m==S&&S>=0){ax+=mx/4;ay+=my/4;an++}}
+ if(S>=0&&an&&M.lab){const px=ax/an,py=ay/an,left=px>X,[t1,t2]=M.lab;c.font='700 13px -apple-system,sans-serif';const w1=c.measureText(t1).width;c.font='500 11px -apple-system,sans-serif';const w=Math.max(w1,c.measureText(t2).width)+22,
+  bx=left?10:W-10-w,by=Math.max(8,Math.min(Hh-52,py-21)),ac=M.lab[2];
+  c.strokeStyle=ac;c.lineWidth=1.2;c.beginPath();c.moveTo(px,py);c.lineTo(left?bx+w:bx,by+21);c.stroke();c.fillStyle=ac;c.beginPath();c.arc(px,py,3,0,6.2832);c.fill();
+  c.globalAlpha=.55*(1-pulse);c.beginPath();c.arc(px,py,6+6*pulse,0,6.2832);c.stroke();c.globalAlpha=1;
+  rr(c,bx,by,w,42,10);c.fillStyle='rgba(28,28,30,.94)';c.fill();c.strokeStyle=ac;c.stroke();c.fillStyle='#fff';c.font='700 13px -apple-system,sans-serif';c.fillText(t1,bx+11,by+18);c.fillStyle=ac;c.font='500 11px -apple-system,sans-serif';c.fillText(t2,bx+11,by+34)}}
+const hit=(x,y)=>{const h=M3.ht;for(let i=M.nh-1;i>=0;i--){const o=i*9;let s=0,ok=1;for(let k=0;k<4;k++){const x1=h[o+1+k*2],y1=h[o+2+k*2],x2=h[o+1+((k+1)%4)*2],y2=h[o+2+((k+1)%4)*2],cr=(x2-x1)*(y-y1)-(y2-y1)*(x-x1);if(cr!=0){if(s&&(cr>0)!=(s>0)){ok=0;break}s=cr}}if(ok)return M3.Mu[h[o]]}return -2};
+function loop(ts){const cn=M.cnv;if(!cn||!cn.isConnected){M.on=0;return}const dt=Math.min(.05,(ts-M.t0)/1e3||.016);M.t0=ts;let ch=0;
+ if(M.drag)ch=1;else if(M.tp!=null){M.phi+=(M.tp-M.phi)*(1-Math.exp(-dt*7));if(Math.abs(M.tp-M.phi)<.002){M.phi=M.tp;M.tp=null}ch=1}else if(M.v){M.phi+=M.v*dt*60;M.v*=Math.pow(.93,dt*60);if(Math.abs(M.v)<.0004)M.v=0;ch=1}
+ const k=1-Math.exp(-dt*8);if(Math.abs(M.zt-M.z)>.002||Math.abs(M.yt-M.yc)>.2){M.z+=(M.zt-M.z)*k;M.yc+=(M.yt-M.yc)*k;ch=1}
+ if(M.rev<1){M.rev=Math.min(1,M.rev+dt/1.3);ch=1}
+ if(M.sel>=0||ch||M.need){M.need=0;drawM(ts)}requestAnimationFrame(loop)}
+const kick=()=>{M.need=1;if(!M.on&&M.cnv){M.on=1;M.t0=performance.now();requestAnimationFrame(loop)}};
+function initM(l,H,mx){const cn=$('#mc');if(!cn)return;build();const same=M.id==l.id,w=cn.parentNode.clientWidth||340,h=460,dp=Math.min(2,devicePixelRatio||1);M.id=l.id;M.heat=H;M.mx=mx;
+ cn.width=w*dp;cn.height=h*dp;cn.style.width=w+'px';cn.style.height=h+'px';const c=cn.getContext('2d');c.setTransform(dp,0,0,dp,0,0);Object.assign(M,{cnv:cn,ctx:c,cw:w,ch:h,sc:h/420,dn:null,drag:0});
+ if(!same){const f=S=>[...S].reduce((a,m)=>a+(H[m]?H[m].sc:0),0),t=(f(BKn)>f(FRn)?Math.PI:0)+.42;M.phi=t-2.8;M.tp=t;M.rev=0;M.z=M.zt=1;M.yc=M.yt=215;M.sel=-1;M.v=0;sm=''}else{M.rev=1;M.tp=null}
+ cn.onpointerdown=e=>{try{cn.setPointerCapture(e.pointerId)}catch{}M.dn={x:e.clientX,p:M.phi,m:0};M.v=0;M.tp=null;M.lx=e.clientX;M.lt=e.timeStamp};
+ cn.onpointermove=e=>{const d=M.dn;if(!d)return;const dx=e.clientX-d.x;if(!d.m&&Math.abs(dx)>6)d.m=1;if(d.m){M.drag=1;M.phi=d.p+dx*.0115;M.v=(e.clientX-M.lx)*.0115;M.lx=e.clientX;M.lt=e.timeStamp;M.need=1}};
+ cn.onpointerup=cn.onpointercancel=e=>{const d=M.dn;M.dn=null;M.drag=0;if(d&&d.m&&e.timeStamp-M.lt>90)M.v=0;if(d&&!d.m&&e.type=='pointerup'){const r=cn.getBoundingClientRect(),m=hit(e.clientX-r.left,e.clientY-r.top);pick(m>=0?ALLM[m]:'')}kick()};
+ M.need=1;kick()}
+const pick=(m,rot)=>{sm=sm==m?'':m;M.sel=sm?MI[sm]:-1;M.zt=sm?1.5:1;M.yt=sm?Math.max(210/M.zt,Math.min(420-210/M.zt,M3.my[M.sel])):215;
+ if(sm){const H=M.heat,h=H[sm],pc=h?Math.round(h.sc/M.mx*100):0;M.lab=[sm,`%${pc} · ${lvl(pc)}`,hc(H,sm,M.mx)];
+  if(rot){const f=FRn.has(sm),b=BKn.has(sm);if(f!=b){const t=(f?0:Math.PI)+.42;M.tp=t+Math.round((M.phi-t)/6.2832)*6.2832}}}
+ document.querySelectorAll('[data-r]').forEach(e=>e.classList.toggle('on',e.dataset.r==sm));$('#mi').innerHTML=mInfo(sm);kick()};
+const mInfo=m=>{if(!m)return `<div class="mi"><span class="sub" style="margin:0">Döndürmek için sürükle, bir kasa dokunup detayını gör.</span></div>`;
+ const l=byId(cl),H=heat(l),mx=Math.max(1,...Object.values(H).map(x=>x.sc)),h=H[m],col=hc(H,m,mx),pc=h?Math.round(h.sc/mx*100):0;let vl=0;
+ const ex=l.ex.map(e=>{const{p,s}=acts(e),r=p.includes(m)?'Ana':s.includes(m)?'Yardımcı':'',ws=e.sets.filter(x=>x.t=='Ç');if(r=='Ana')vl+=ws.reduce((a,x)=>a+x.w*x.r,0);return r&&ws.length?{n:e.name,r,c:ws.length,b:best(e)}:null}).filter(Boolean),
+ wk=db.logs.filter(x=>Date.now()-(x.ts||0)<6048e5).reduce((a,x)=>a+x.ex.reduce((b,e)=>b+(acts(e).p.includes(m)?e.sets.filter(z=>z.t=='Ç').length:0),0),0);
+ return `<div class="mi"><div class="flex items-center gap-2"><i style="width:12px;height:12px;border-radius:50%;background:${col}"></i><b class="big">${m}</b><span class="mt" style="margin:0">${parent(m)}</span><span class="grow"></span><b style="color:${col};font-size:14px;white-space:nowrap">${lvl(pc)} · %${pc}</b></div>
+ <div class="bar" style="margin:8px 0"><i style="width:${pc}%;background:${col}"></i></div><div class="sub" style="margin:0 0 10px;font-size:14px">${FN[m]||''}</div>
+ <div class="g3" style="margin-bottom:8px"><div><b>${h?h.ps:0}</b>ana set</div><div><b>${h?h.ss:0}</b>yardımcı set</div><div><b>${rd(cv(vl)/1e3)}k</b>ana hacim (${un()})</div></div>
+ <div class="sub" style="margin:0 0 8px;font-size:13px">Son 7 günde toplam ${wk} ana set. Yüzde, bu antrenmanda en çok yüklenen kasa göre.</div>
+ ${ex.map(x=>`<div class="flex justify-between" style="padding:3px 0;font-size:15px"><span>${esc(x.n)}</span><span class="sub" style="margin:0">${x.r} · ${x.c} set${x.b?` · ${dv(x.b.w)}×${x.b.r}`:''}</span></div>`).join('')||'<div class="sub" style="margin:0">Bu antrenmanda bu kası çalıştıran hareket yok.</div>'}</div>`};
+const muscleCard=(l,H,mx)=>{const rows=Object.entries(H).sort((a,b)=>b[1].sc-a[1].sc).slice(0,10);
+ return `<div class="card"><div class="flex items-center justify-between"><b class="big">Çalışan Kaslar</b><span class="sub" style="margin:0;font-size:12px">sürükle: döndür · dokun: detay</span></div>
+ <div id="bm" class="bm"><canvas id="mc"></canvas></div><div class="lg"></div><div class="flex justify-between sub" style="margin:2px 0 6px;font-size:12px"><span>Hafif</span><span>Yoğun</span></div>
+ <div id="mi">${mInfo(sm)}</div>
+ ${rows.map(([m,h])=>`<div class="flex items-center gap-2 mr${sm==m?' on':''}" data-r="${m}" onclick="pick('${m}',1)"><i style="width:10px;height:10px;border-radius:50%;background:${hc(H,m,mx)}"></i><span class="grow">${m} <span class="sub" style="margin:0">· ${parent(m)}</span></span><span class="sub" style="margin:0">${h.ps?h.ps+' ana':''}${h.ps&&h.ss?' · ':''}${h.ss?h.ss+' yardımcı':''}</span></div>`).join('')}</div>`};
 const sstats=l=>{const a=l.ex.flatMap(e=>e.sets.map(s=>({...s,nm:e.name}))),hv=a.filter(s=>s.t=='Ç').reduce((x,s)=>!x||s.w>x.w||(s.w==x.w&&s.r>x.r)?s:x,null),
  ts=a.map(s=>s.at).filter(Boolean).sort((x,y)=>x-y),g=[];for(let i=1;i<ts.length;i++){const d=(ts[i]-ts[i-1])/1e3;if(d>=15&&d<=900)g.push(d)}
  return{reps:a.reduce((x,s)=>x+s.r,0),sets:a.length,hv,gap:g.length?Math.round(g.reduce((x,y)=>x+y)/g.length):0}};
@@ -277,7 +348,7 @@ const FEEL=['😩','😕','😐','🙂','💪'],FL=['Çok zor','Zorlandım','Nor
 const rs=l=>{const t=$('#sb').scrollTop;share(l);$('#sb').scrollTop=t};
 const feel=(id,v)=>{const l=byId(id);l.feel=l.feel==v?0:v;save();rs(l)};
 const qkg=id=>{const v=parseFloat($('#qk').value);if(!(v>0))return;let e=db.body.find(x=>x.d==today());if(!e){e={d:today()};db.body.push(e)}e.kg=ik(v);db.body.sort((a,b)=>a.d<b.d?-1:1);save();rs(byId(id))};
-function share(l){if(l.id!=cl)photo='';cl=l.id;
+function share(l){if(l.id!=cl){photo='';sm=''}cl=l.id;
  const H=heat(l),mx=Math.max(1,...Object.values(H).map(h=>h.sc)),st=sstats(l),c=cmp(l),top=Object.entries(H).sort((a,b)=>b[1].sc-a[1].sc).slice(0,8),lb=db.body.filter(x=>x.kg).at(-1),
  kr=!lb||(Date.now()-new Date(lb.d+'T00:00'))/864e5>=7,hv=st.hv;
  sheet(`<div class="sh"><h2 class="big" style="margin:0 0 10px">Antrenman tamamlandı</h2>${muscleCard(l,H,mx)}
@@ -288,7 +359,7 @@ function share(l){if(l.id!=cl)photo='';cl=l.id;
  ${c?cmpList(c):''}
  ${kr?`<div class="card"><b>Haftalık kilo</b><p class="sub" style="margin:2px 0 8px">${lb?`Son kayıt ${fd(lb.d)}.`:'Henüz kilo kaydın yok.'} Bugünkü kilonu gir.</p><div class="flex gap-2"><input id="qk" class="in" style="margin:0" type="number" inputmode="decimal" step="0.1" placeholder="${un()}"><button class="btn" onclick="qkg('${l.id}')">Kaydet</button></div></div>`:''}
  <b class="big">Paylaşım kartı</b><div id="cz" style="margin-top:8px">${cardZone(l)}</div>
- <button class="btn w" onclick="png()">PNG Olarak Kaydet</button><button class="link" onclick="closeSheet()">Kapat</button></div>`)}
+ <button class="btn w" onclick="png()">PNG Olarak Kaydet</button><button class="link" onclick="closeSheet()">Kapat</button></div>`);initM(l,H,mx)}
 async function png(){try{const c=await html2canvas($('#cd'),{scale:3.6,backgroundColor:'#000'});
  c.toBlob(async b=>{const f=new File([b],'antrenman.png',{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name=='AbortError')return}}
