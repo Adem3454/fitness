@@ -1,0 +1,12 @@
+{
+  "name": "antrenman-takip",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Kişisel antrenman takip PWA'sı (GitHub Pages)",
+  "scripts": {
+    "test": "node tests/run.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}
