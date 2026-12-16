@@ -82,13 +82,20 @@ body{overflow-x:hidden}
 #cd .ex{font-size:12.5px;display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:.5px solid #ffffff22}#cd .ex span:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #cd .ch{font-size:11px;padding:3px 8px;border-radius:99px;background:#ffffff22;display:inline-block;margin:0 4px 4px 0}#cd .pr{border-radius:12px;padding:8px 10px;font-size:12.5px}#cd .ft{margin-top:auto;display:flex;align-items:center;gap:10px;font-size:12px;line-height:1.3}
 
+.tag.d{color:#BF5AF2}.bar{display:flex}
+.pv{background:var(--c2);color:var(--b);border-radius:8px;height:32px;min-width:62px;font-size:14px;padding:0 6px;flex:none}.stp{display:none}.set.dn .stp,.set:focus-within .stp{display:flex}
+#kb{position:fixed;left:0;right:0;bottom:0;z-index:35;display:none;gap:6px;padding:6px 8px;background:rgba(28,28,30,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:.5px solid #ffffff26;overflow-x:auto}#kb.on{display:flex}#kb button{flex:none;background:var(--c2);color:#fff;border-radius:8px;padding:8px 12px;font-size:15px}#kb .ok{background:var(--g);color:#000;font-weight:600}
+#gear{position:fixed;top:calc(var(--st) + 8px);right:12px;z-index:25;font-size:20px;background:rgba(44,44,46,.75);border-radius:99px;width:40px;height:40px;padding:0}
+label.sub{display:block}
+.bm{display:block;height:auto;aspect-ratio:895/1120;background:#141416}.bm svg,.mini svg{position:absolute;inset:0;width:100%;height:100%}.bm img,.mini img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none}
+.mini{display:block;position:relative;width:140px;height:175px;background:#141416}.lg{background:linear-gradient(90deg,hsl(137 50% 20%),hsl(137 64% 51%))}.fl{top:6px}
 </style>
 </head>
 <body>
 <div id="nb"><span id="nt"></span></div>
 <main id="main"></main>
 <div id="cap"><span id="cl">0:00</span><button onclick="rAdd(-15)">−15</button><button onclick="rAdd(15)">+15</button><button onclick="rAdd(-999)">Geç</button></div>
-<div id="ts"></div><div id="upd" class="upd"></div><svg id="gdefs" width="0" height="0" style="position:absolute"></svg>
+<div id="ts"></div><div id="kb"></div><button id="gear" onclick="openSettings()">⚙️</button><div id="upd" class="upd"></div><svg id="gdefs" width="0" height="0" style="position:absolute"></svg>
 <nav id="tb">
 <button onclick="go(0)"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>Antrenman</button>
 <button onclick="go(1)"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>Geçmiş</button>
@@ -97,7 +104,7 @@ body{overflow-x:hidden}
 </nav>
 <div id="ov" onclick="closeSheet()"></div><div id="sb"></div>
 <script>
-const $=s=>document.querySelector(s),VER=5,APP_VER='2026.12.03',KEY='fitdb',uid=()=>Math.random().toString(36).slice(2,9);
+const $=s=>document.querySelector(s),VER=6,APP_VER='2026.12.16.2',KEY='fitdb',uid=()=>Math.random().toString(36).slice(2,9);
 const ds=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),today=()=>ds(new Date());
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fd=k=>new Date(k+'T00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});
@@ -138,7 +145,7 @@ const PPL=()=>[['Push',[['Bench Press',4],['Incline DB Press',3],['Overhead Pres
 ['Pull',[['Barbell Row',4],['Lat Pulldown',3],['Seated Cable Row',3],['Face Pull',3],['Biceps Curl',3]]],
 ['Legs',[['Squat',4],['Romanian Deadlift',3],['Leg Press',3],['Leg Curl',3],['Calf Raise',4]]]]
 .map(([name,ex])=>({id:uid(),name,ex:ex.map(([n,sets])=>({id:uid(),name:n,sets}))}));
-const MIG={1:d=>{d.settings={rest:90}},2:d=>{Object.assign(d.settings,{unit:'kg',goal:3});d.program.forEach(p=>p.ex.forEach(e=>{e.min=e.min||8;e.max=e.max||12}))},3:d=>d.program.forEach(p=>p.ex.forEach(e=>{e.m=e.m||LIB[e.name.trim().toLowerCase()]||''})),4:d=>d.program.forEach(p=>p.ex.forEach(e=>{e.m=LIB[e.name.trim().toLowerCase()]||(SPLIT[e.m]?SPLIT[e.m].split(',')[0]:e.m)}))}; // v1 → v5
+const MIG={1:d=>{d.settings={rest:90}},2:d=>{Object.assign(d.settings,{unit:'kg',goal:3});d.program.forEach(p=>p.ex.forEach(e=>{e.min=e.min||8;e.max=e.max||12}))},3:d=>d.program.forEach(p=>p.ex.forEach(e=>{e.m=e.m||LIB[e.name.trim().toLowerCase()]||''})),4:d=>d.program.forEach(p=>p.ex.forEach(e=>{e.m=LIB[e.name.trim().toLowerCase()]||(SPLIT[e.m]?SPLIT[e.m].split(',')[0]:e.m)})),5:d=>{d.settings.incSec=!!d.settings.incSec;d.program.forEach(p=>p.ex.forEach(e=>{e.rest=e.rest||0;e.ss=e.ss||''}))}}; // v1 → v6
 const migrate=d=>{d.settings=d.settings||{rest:90};while(d.v<VER){MIG[d.v]&&MIG[d.v](d);d.v++}d.settings=d.settings||{rest:90};d.settings.mg=d.settings.mg||{'Göğüs':12,'Sırt':14,'Omuz':12,'Kol':10,'Bacak':14,'Karın':8};d.custom=d.custom||[];return d};
 const valid=d=>d&&typeof d=='object'&&Number.isInteger(d.v)&&d.v>=1&&d.v<=VER&&Array.isArray(d.program)&&Array.isArray(d.logs)&&Array.isArray(d.body)
  &&d.program.every(p=>p&&typeof p.name=='string'&&Array.isArray(p.ex)&&p.ex.every(e=>e&&typeof e.name=='string'&&e.sets>0))
@@ -151,28 +158,29 @@ addEventListener('pagehide',save);
 
 /* ---------- Yardımcılar ---------- */
 const last=n=>{for(let i=db.logs.length-1;i>=0;i--){const e=db.logs[i].ex.find(x=>x.name==n);if(e)return e}};
-const S=(i,j)=>db.draft.ex[i].sets[j],gh=(i,j)=>(last(db.draft.ex[i].name)||{sets:[]}).sets[j]||{};
-const vol=ex=>Math.round(ex.reduce((a,e)=>a+e.sets.filter(s=>s.t=='Ç').reduce((b,s)=>b+s.w*s.r,0),0));
+const S=(i,j)=>db.draft.ex[i].sets[j],gh=(i,j)=>{const a=db.draft.ex[i].sets,t=a[j].t,k=a.slice(0,j).filter(x=>x.t==t).length,h=last(db.draft.ex[i].name);return(h&&h.sets.filter(x=>x.t==t)[k])||{}};
+const vol=ex=>Math.round(ex.reduce((a,e)=>a+e.sets.filter(s=>s.t!='I').reduce((b,s)=>b+s.w*s.r,0),0));
 const sug=(h,e)=>{const w=h&&h.sets.filter(x=>x.t=='Ç'&&x.w);if(!w||!w.length)return'';const l=w.at(-1);
  if(w.every(x=>x.r>=e.max)||(l.rpe==1&&l.r>=e.min))return`+${inc()} önerilir`;
  if(l.rpe==3||l.r<e.min)return'Aynı ağırlığı koru';return`+1 tekrar dene (hedef ${e.max})`};
-const bestRM=a=>Math.max(0,...a.filter(s=>s.t=='Ç'&&s.w>0).map(s=>e1(s.w,s.r)));
+const bestRM=a=>Math.max(0,...a.filter(s=>s.t!='I'&&s.w>0).map(s=>e1(s.w,s.r)));
 
 /* ---------- Antrenman akışı ---------- */
 const startDay=id=>{const p=db.program.find(x=>x.id==id);db.draft={dayId:id,name:p.name,start:Date.now(),rest:0,cur:null,
- ex:p.ex.map(e=>({name:e.name,m:e.m||'',fin:false,min:e.min,max:e.max,note:(last(e.name)||{}).note||'',sets:Array.from({length:e.sets},()=>({t:'Ç',w:'',r:'',rpe:0,done:false}))}))};save();wake();an='sr';render()};
+ ex:p.ex.map(e=>({name:e.name,m:e.m||'',rest:e.rest||0,ss:e.ss||'',fin:false,min:e.min,max:e.max,note:(last(e.name)||{}).note||'',sets:Array.from({length:e.sets},()=>({t:'Ç',w:'',r:'',rpe:0,done:false}))}))};save();wake();an='sr';render()};
 const sv=()=>{save();render()};
+const startFree=()=>{db.draft={dayId:'',name:'Serbest Antrenman',start:Date.now(),rest:0,cur:null,ex:[]};save();wake();an='sr';render();libSheet(addEx)};
 let an='';const opn=i=>{db.draft.cur=i;db.draft.ex[i].fin=false;an='sr';scrollTo(0,0);sv()},bk=()=>{db.draft.cur=null;an='sl';scrollTo(0,0);sv()};
 const okEx=i=>{const e=db.draft.ex[i];auto(i);if(!e.sets.some(s=>s.done)&&!confirm('Hiç set tamamlanmadı. Bu hareket atlansın mı?'))return;e.fin=true;db.draft.cur=null;an='sl';scrollTo(0,0);sv()};
 const inp=(i,j,k,el)=>{const s=S(i,j);s[k]=k=='w'?ik(el.value):el.value;if(k=='w'){const l=el.closest('.set').querySelector('.lb');if(l)l.textContent=lbT(s.w)}save()};
 const adj=(i,j,n)=>{const s=S(i,j);s.w=Math.max(0,(+s.w||+gh(i,j).w||0)+n*(U()=='lb'?5/K:2.5));sv()};
-const tg=(i,j)=>{const s=S(i,j);s.t=s.t=='Ç'?'I':'Ç';sv()};
+const tg=(i,j)=>{const s=S(i,j);s.t=({'Ç':'I','I':'D','D':'Ç'})[s.t]||'Ç';sv()};
 const rpe=(i,j,k)=>{const s=S(i,j);s.rpe=s.rpe==k?0:k;sv()};
 const cp=(i,j)=>{const a=S(i,j-1),s=S(i,j);s.w=a.w;s.r=a.r;sv()};
 const del=(i,j)=>dw('Set silindi',()=>db.draft.ex[i].sets.splice(j,1));
 const addSet=i=>{db.draft.ex[i].sets.push({t:'Ç',w:'',r:'',rpe:0,done:false});sv()};
 const done=(i,j)=>{const s=S(i,j),g=gh(i,j);s.done=!s.done;
- if(s.done){if(s.w==='')s.w=g.w??'';if(s.r==='')s.r=g.r??'';if(!(+s.r>0)){s.done=false;alert('Önce tekrar sayısını gir.');return}s.at=Date.now();db.draft.rest=Date.now()+(s.t=='I'?45:db.settings.rest)*1e3}
+ if(s.done){if(s.w==='')s.w=g.w??'';if(s.r==='')s.r=g.r??'';if(!(+s.r>0)){s.done=false;alert('Önce tekrar sayısını gir.');return}s.at=Date.now();const ex=db.draft.ex[i],pt=ex.ss?db.draft.ex.findIndex((o,k)=>k!=i&&o.ss==ex.ss&&!o.fin&&o.sets.filter(z=>z.done).length<ex.sets.filter(z=>z.done).length):-1;if(pt>=0){db.draft.rest=0;opn(pt);return}db.draft.rest=Date.now()+(s.t=='I'?45:(ex.rest||db.settings.rest))*1e3}
  sv()};
 const auto=i=>db.draft.ex[i].sets.forEach((s,j)=>{if(!s.done&&+s.r>0){if(s.w==='')s.w=gh(i,j).w??'';s.done=true}});
 const cancel=()=>{if(confirm('Devam eden antrenman silinsin mi?')){db.draft=null;wl&&wl.release();sv()}};
@@ -194,8 +202,8 @@ setInterval(()=>{const d=db.draft,el=$('#el');if(d&&el)el.textContent='Süre '+f
  if(l>0)$('#cl').textContent=fmt(l);else if(d&&d.rest){d.rest=0;save();navigator.vibrate&&navigator.vibrate(300)}},300);
 
 /* ---------- Bottom sheet ---------- */
-const sheet=h=>{$('#sb').innerHTML='<i class="grab"></i>'+h;document.body.classList.add('so')};
-const closeSheet=()=>document.body.classList.remove('so');
+let SO0;const sheet=h=>{SO=0;$('#sb').innerHTML='<i class="grab"></i>'+h;document.body.classList.add('so')};
+const closeSheet=()=>{SO=0;document.body.classList.remove('so')};
 const byId=id=>db.logs.find(x=>x.id==id);
 let prev,tt;const toast=m=>{const t=$('#ts');t.innerHTML=`${m}<button onclick="undo()">Geri al</button>`;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),6000)};
 const dw=(m,f)=>{prev=JSON.stringify(db);f();save();render();toast(m)};
@@ -203,7 +211,8 @@ const undo=()=>{db=JSON.parse(prev);save();$('#ts').classList.remove('on');rende
 const en=i=>{const e=db.draft.ex[i],v=prompt('Hareket notu',e.note||'');if(v!==null){e.note=v.trim();sv()}};
 const sn=(i,j)=>{const s=S(i,j),v=prompt('Set notu',s.n||'');if(v!==null){s.n=v.trim();sv()}};
 
-const cmp=l=>{const i=db.logs.findIndex(x=>x.id==l.id),p=db.logs.slice(0,Math.max(0,i)).reverse().find(x=>x.dayId==l.dayId);if(!p)return null;
+const hist=i=>{const n=db.draft.ex[i].name,L=db.logs.filter(l=>l.ex.some(e=>e.name==n)).slice(-5).reverse();sheet(`<h2 class="big">${esc(n)} · Geçmiş</h2>`+(L.map(l=>{const e=l.ex.find(x=>x.name==n);return `<div class="card" style="background:var(--c2)"><b>${fd(l.date)}</b> <span class="sub" style="margin:0">hacim ${wp(vol([e]))}</span><div class="sub" style="margin:4px 0 0">${e.sets.map(x=>`${x.t=='Ç'?'':x.t+' '}${dv(x.w)}×${x.r}`).join(' · ')}</div>${e.note?`<div class="sub" style="margin:2px 0 0">Not: ${esc(e.note)}</div>`:''}</div>`}).join('')||'<p class="sub">Kayıt yok.</p>')+`<button class="link" onclick="closeSheet()">Kapat</button>`)};
+const cmp=l=>{if(!l.dayId)return null;const i=db.logs.findIndex(x=>x.id==l.id),p=db.logs.slice(0,Math.max(0,i)).reverse().find(x=>x.dayId==l.dayId);if(!p)return null;
  const rows=l.ex.map(e=>{const q=p.ex.find(x=>x.name==e.name);return q&&{n:e.name,a:bestRM(e.sets),b:bestRM(q.sets)}}).filter(r=>r&&(r.a||r.b));
  return{p,rows,vp:p.vol?Math.round((l.vol-p.vol)/p.vol*100):0,up:rows.filter(r=>r.a>r.b+.05).length}};
 const cmpList=c=>`<div class="card" style="margin-top:8px"><b>Geçen seferle karşılaştırma</b><p class="sub" style="margin:2px 0 6px">${fd(c.p.date)} · hacim ${c.vp>0?'+':''}${c.vp}% · ${c.up}/${c.rows.length} hareket gelişti</p>${c.rows.map(r=>`<div class="flex justify-between row" style="padding:3px 0"><span>${esc(r.n)}</span><span style="color:${r.a>r.b+.05?'var(--g)':r.a<r.b-.05?'var(--r)':'var(--t2)'}">${rd(cv(r.b))} → ${rd(cv(r.a))} ${un()}</span></div>`).join('')}<p class="sub" style="margin:6px 0 0;font-size:13px">Karşılaştırma tahmini 1RM üzerinden yapılır.</p></div>`;
@@ -214,30 +223,25 @@ const heat=l=>{const H={},at=(m,v,k)=>{const h=H[m]=H[m]||{sc:0,ps:0,ss:0};h.sc+
  l.ex.forEach(e=>{const{p,s}=acts(e);e.sets.forEach(x=>{if(x.t!='Ç')return;const f=[0,.85,1,1.2][x.rpe||0]||1;p.forEach(m=>at(m,f,'ps'));s.forEach(m=>at(m,.5*f,'ss'))})});return H};
 /* Kas bölgeleri (sağ yarı çizilir, sola aynalanır). Aynı kasın birden çok parçası olabilir. */
 const SIL=['M100 54Q124 56 148 72L146 100Q142 130 134 160Q130 188 132 204Q138 216 138 224Q144 258 142 296Q142 330 138 352Q132 372 130 388L136 404Q124 410 112 404L116 386Q112 354 112 322Q108 304 108 296Q106 258 102 232L100 226Z','M144 72Q166 70 170 92Q172 118 168 150Q170 176 168 200Q166 218 162 232L166 252Q158 258 152 250L150 230Q148 204 148 186Q146 160 148 144Q146 120 144 100Z'];
-const FR=[['Üst Trapez','M101 52L108 53C120 56 136 63 149 75C132 71 116 70 101 69Z'],
-['Üst Göğüs','M101 70C118 66 136 71 149 80L148 98C132 92 114 87 101 85Z'],['Orta Göğüs','M101 86.5C114 88.5 132 94 148 99.5L147 107C130 104 114 102 101 101.5Z'],['Alt Göğüs','M101 103C114 104 130 108 146 109C140 121 124 126 101 119Z'],
-['Ön Omuz','M148 76C158 70 168 76 168 90C168 102 164 114 160 124C153 116 149 104 148 94C147 87 147 81 148 76Z'],['Yan Omuz','M167 86C173 94 173 108 168 122C166 126 163 128 161 130C165 116 168 100 167 86Z'],
-['Biseps','M150 108C158 108 163 118 163 132C163 144 160 154 156 160C150 158 147 146 147 134C147 122 148 114 150 108Z'],['Brakialis','M162 134C167 138 168 148 166 158C164 162 160 163 157 162C161 154 163 144 162 134Z'],
-['Ön Kol','M150 164C158 160 168 168 170 182C171 198 167 214 162 228C158 232 154 230 152 224C148 208 147 186 150 164Z'],
-['Üst Karın','M101 125H110C113 125 114 128 114 132V138C114 141 112 142 110 142H101Z'],['Üst Karın','M101 145H110.5C113.5 145 114.5 148 114.5 152V157C114.5 160 112.5 161 110.5 161H101Z'],
-['Alt Karın','M101 164H110C112.5 164 113.5 167 113.5 171V176C113.5 179 111.5 180 109.5 180H101Z'],['Alt Karın','M101 183H108.5C111 183 112 186 111.5 190V195C111 198 109 199 107 199H101Z'],
-['Yan Karın','M117 128C128 124 138 128 142 138C144 156 140 176 134 192C128 202 120 204 116 202C113 178 113 150 117 128Z'],
-['Serratus','M139 108C143 105 148 106 148 110C148 114 144 116 140 115Z'],['Serratus','M138 117C142 114 147 115 147 119C147 123 143 125 139 124Z'],['Serratus','M137 126C141 123 146 124 146 128C146 132 142 134 138 133Z'],
-['İç Bacak','M101 226C107 221 115 224 117 228C114 240 110 246 105 248C102 240 101 232 101 226Z'],
-['Rectus Femoris','M117 228C124 222 133 226 134 238C136 258 134 280 131 296C126 302 119 300 116 292C112 270 112 246 117 228Z'],['Vastus Lateralis','M136 236C143 246 145 266 143 284C142 296 138 302 133 300C136 280 138 256 136 236Z'],['Vastus Medialis','M105 248C113 242 118 252 118 266C118 280 119 290 120 296C113 304 106 296 104 284C102 270 102 256 105 248Z'],
-['Gastroknemius','M118 314C128 308 138 314 139 326C140 344 136 366 130 382C126 388 121 388 120 380C116 356 116 334 118 314Z']];
-const BK=[['Lat','M148 108C152 128 146 154 134 178C126 192 114 198 106 190C102 176 104 160 110 148C120 138 134 118 148 108Z'],['Üst Trapez','M101 48L108 52C124 58 140 66 150 76C138 88 122 88 101 84Z'],
-['Orta Trapez','M101 86C118 90 134 94 136 96C132 106 120 112 101 108Z'],['Alt Trapez','M101 110C112 110 122 114 124 118C118 130 108 146 101 162Z'],
-['Orta Sırt','M103 88C112 88 120 94 121 100C119 110 113 116 108 112C104 104 103 96 103 88Z'],['Rotator Manşet','M122 98C134 96 144 104 144 112C142 122 132 124 126 120C121 114 121 104 122 98Z'],
-['Alt Sırt','M101 164C108 162 113 170 113 182C114 198 112 212 108 222C105 224 102 223 101 222Z'],
-['Arka Omuz','M149 76C160 72 168 80 168 92C167 104 161 112 154 108C148 100 144 90 149 76Z'],['Yan Omuz','M167 86C173 94 173 108 168 122C166 126 163 128 161 130C165 116 168 100 167 86Z'],
-['Triseps Uzun Baş','M150 110C157 108 161 118 160 134C159 146 157 154 154 160C148 154 147 140 148 128C148 120 149 114 150 110Z'],['Triseps Yan Baş','M159 114C166 120 167 136 165 148C164 156 161 162 158 164C157 154 159 140 159 130C159 124 159 118 159 114Z'],
-['Ön Kol','M150 164C158 160 168 168 170 182C171 198 167 214 162 228C158 232 154 230 152 224C148 208 147 186 150 164Z'],
-['Gluteus Medius','M103 202C118 196 134 202 140 212C134 220 118 222 103 218Z'],['Gluteus Maximus','M101 218C118 220 136 222 144 232C148 244 140 256 128 260C116 262 106 256 101 250Z'],
-['Semitendinosus','M103 258C113 254 122 258 123 266C125 284 122 300 118 308C112 312 107 306 106 296C104 282 102 268 103 258Z'],['Biceps Femoris','M125 262C135 264 142 276 142 290C142 302 138 310 133 312C128 312 125 306 126 296C127 284 126 272 125 262Z'],
-['Gastroknemius','M110 320C118 312 127 318 127 330C127 348 124 364 119 372C114 374 110 368 109 360C107 346 108 332 110 320Z'],['Gastroknemius','M130 322C138 316 145 322 144 334C143 350 139 362 134 370C129 372 126 366 126 358C126 346 128 334 130 322Z'],['Soleus','M114 378C122 382 132 380 138 376C137 388 133 394 128 396C120 396 115 392 114 378Z']];
+/* Kas maskeleri: boyasız heykel görseli (895×1120) üzerine; yollar figür eksenine göre sağ yarı (dx = X − eksen), sola aynalanır */
+const FR=[['Üst Trapez','M30 214C52 224 92 244 112 258L98 268C72 258 48 250 30 246Z'],
+['Üst Göğüs','M4 268C40 262 80 266 100 284L96 302C60 294 30 292 4 294Z'],['Orta Göğüs','M4 297C30 295 62 299 96 306L92 330C60 328 28 324 4 322Z'],['Alt Göğüs','M4 325C30 328 62 332 92 334C86 350 64 358 40 356C24 355 10 352 4 350Z'],
+['Ön Omuz','M99 262C114 257 128 263 134 274C138 294 138 318 132 334C118 328 106 314 101 298Z'],['Yan Omuz','M134 272C144 274 152 286 153 300C154 316 149 330 141 342C135 344 131 338 132 334C138 318 138 294 134 272Z'],
+['Serratus','M72 348C84 345 96 350 98 358C98 372 94 386 84 392C76 386 72 368 72 348Z'],
+['Üst Karın','M3 360L34 362C38 382 38 404 36 428L3 428Z'],['Alt Karın','M3 432L34 432C36 454 34 482 28 502L3 508Z'],['Yan Karın','M40 384C56 376 70 390 80 398C82 432 76 468 68 498C56 506 46 502 40 498C42 452 42 416 40 384Z'],
+['Biseps','M114 346C126 344 138 351 146 365C150 387 150 409 146 427C134 433 122 429 118 415C113 393 112 367 114 346Z'],['Brakialis','M141 396C151 399 155 413 153 429C149 433 143 431 141 427Z'],['Ön Kol','M120 438C136 432 154 442 162 464C172 496 182 540 188 588C182 598 170 596 166 588C158 552 142 512 128 476C122 462 118 446 120 438Z'],
+['İç Bacak','M8 646C16 648 30 654 36 666C36 690 30 716 28 732C20 740 12 730 10 710C8 690 6 666 8 646Z'],
+['Rectus Femoris','M38 652C58 650 76 662 78 692C80 732 74 772 66 792C54 796 44 784 40 762C34 726 32 688 38 652Z'],['Vastus Lateralis','M80 666C92 670 104 692 106 722C106 752 98 782 86 800C80 798 74 792 70 786C78 762 82 722 80 666Z'],['Vastus Medialis','M28 732C38 724 46 742 46 766C46 782 44 796 40 808C30 810 22 802 20 786C20 762 22 744 28 732Z'],
+['Gastroknemius','M70 814C84 812 98 824 98 848C98 882 92 922 84 962C76 964 70 952 68 922C64 882 64 842 70 814Z']];
+const BK=[['Üst Trapez','M20 214C50 226 90 244 106 258C90 270 52 268 4 258L4 232Z'],['Orta Trapez','M4 264C30 268 52 270 70 272C60 286 52 298 50 302C34 300 16 298 4 298Z'],['Orta Sırt','M4 302C24 306 42 308 50 314C50 332 44 344 34 348L4 348Z'],['Alt Trapez','M4 352C22 352 36 352 42 352C38 382 22 410 4 434Z'],
+['Rotator Manşet','M52 294C72 286 96 292 104 310C102 332 84 348 62 348C52 338 50 314 52 294Z'],['Lat','M48 354C66 350 86 348 98 344C100 380 92 426 78 464C66 470 56 458 52 438C46 410 44 378 48 354Z'],['Alt Sırt','M4 438C22 442 36 448 42 458C44 480 42 498 38 510H4Z'],
+['Arka Omuz','M100 262C116 258 132 266 138 280C142 300 140 322 134 338C120 332 108 318 102 300Z'],['Yan Omuz','M138 276C148 280 152 296 152 310C150 324 144 336 136 340C140 320 142 296 138 276Z'],
+['Triseps Uzun Baş','M110 346C124 342 136 350 140 366C142 388 140 412 134 430C124 432 116 424 114 410C110 388 108 364 110 346Z'],['Triseps Yan Baş','M139 354C150 360 158 378 158 400C158 416 154 430 148 438C142 438 136 434 134 432C140 412 142 388 140 368Z'],['Ön Kol','M120 438C136 432 154 442 162 464C172 496 182 540 188 588C182 598 170 596 166 588C158 552 142 512 128 476C122 462 118 446 120 438Z'],
+['Gluteus Medius','M4 520C34 516 68 522 86 540C84 550 78 558 70 560C50 566 26 566 4 564Z'],['Gluteus Maximus','M4 568C34 570 70 568 88 560C98 584 96 612 80 630C56 640 28 636 4 630Z'],
+['Semitendinosus','M8 650C22 646 38 654 42 672C46 710 44 756 38 790C28 794 18 784 14 760C8 724 6 684 8 650Z'],['Biceps Femoris','M46 654C64 650 84 662 90 686C94 722 92 762 84 790C72 796 58 790 50 780C46 750 46 700 46 654Z'],
+['Gastroknemius','M34 800C46 794 60 800 62 818C64 846 60 876 52 896C42 900 34 890 32 870C30 846 30 822 34 800Z'],['Gastroknemius','M64 806C76 802 88 812 88 832C88 858 82 884 72 900C66 898 62 890 62 880C66 850 66 830 64 806Z'],['Soleus','M44 902C56 908 76 906 82 900C84 922 80 946 74 966C64 970 54 962 50 942C46 928 44 914 44 902Z']];
 const FRn=new Set(FR.map(x=>x[0])),BKn=new Set(BK.map(x=>x[0])),ALLM=Object.values(MG).flat(),MI=Object.fromEntries(ALLM.map((m,i)=>[m,i]));
-const hc=(H,m,mx)=>H[m]?`hsl(${Math.round(150-140*Math.min(1,H[m].sc/mx))} 88% 50%)`:'#756f60';
+const hc=(H,m,mx)=>{if(!H[m])return'#48484a';const t=Math.min(1,H[m].sc/mx);return `hsl(137 ${Math.round(50+14*t)}% ${Math.round(20+31*t)}%)`};
 const lvl=p=>p<30?'Hafif':p<60?'Orta':p<85?'Yoğun':'Çok yoğun';
 const FN={'Üst Göğüs':'Kolu öne ve yukarı kaldırır. Eğimli itişlerde öne çıkar.','Orta Göğüs':'Kolu öne iter, gövdeye çeker. Düz bench press in ana kasıdır.','Alt Göğüs':'Kolu aşağı ve içe çeker. Dips ve decline itişlerde çalışır.','Serratus':'Kürek kemiğini öne döndürür, itişlerde omzu sabitler.',
 'Lat':'Kolu aşağı ve geriye çeker. Barfiks ve çekişlerin ana kasıdır.','Üst Trapez':'Omuzları yukarı kaldırır. Shrug hareketinin ana kasıdır.','Orta Trapez':'Kürek kemiklerini birbirine yaklaştırır. Row ve face pull.','Alt Trapez':'Kürek kemiklerini aşağı çeker, üst sırt duruşunu destekler.','Orta Sırt':'Kürek kemiklerini omurgaya çeker (rhomboid). Row hareketlerinde çalışır.','Alt Sırt':'Omurgayı dik tutar ve uzatır. Deadlift ve hiperekstansiyonda çalışır.',
@@ -254,6 +258,12 @@ const figSvg=(R,H,mx,p)=>{let cps='',g='';R.forEach(([m,d],i)=>{const c=hc(H,m,m
  g+=`<g class="mz" data-m="${m}" style="animation-delay:${i*20}ms"><path class="gl" d="${d}" fill="${c}" opacity=".6" filter="url(#bl)" ${pe}/><path d="${d}" fill="${c}"/><path d="${d}" fill="url(#fb${fa(m)})" ${pe}/><path d="${d}" fill="url(#sh)" ${pe}/><path d="${d}" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="2.4" clip-path="url(#c${p}${i})" filter="url(#bi)" ${pe}/><path class="ol" d="${d}" fill="none" stroke="#0b0c0f" stroke-opacity=".95" stroke-width=".8" stroke-linejoin="round" ${pe}/></g>`});
  const sil=SIL.map(d=>`<path d="${d}" fill="url(#sk)"/>`).join('');
  return `<svg viewBox="14 0 172 412" preserveAspectRatio="xMidYMid meet"><defs>${cps}</defs><ellipse cx="100" cy="27" rx="14" ry="18" fill="url(#sk)"/><path d="M91 42H109V58H91Z" fill="url(#sk)"/><g>${sil}${g}</g><g transform="translate(200 0) scale(-1 1)">${sil}${g}</g></svg>`};
+const DBG=new URLSearchParams(location.search).get('debugMap')=='1';
+const RCF=(H,m)=>{const f=H[m]?H[m].sc/100:0;return f<.3?null:`hsl(${Math.round(32-24*f)} 88% 58%)`};
+const bodyMap=(H,mx,p,cf)=>{cf=cf||((H,m,mx)=>H[m]?hc(H,m,mx):null);const NP='style="pointer-events:none"';
+ const g=(R,cx)=>R.map(([m,d])=>{const c=cf(H,m,mx),T=[`translate(${cx} 0)`,`translate(${cx} 0) scale(-1 1)`],P=f=>T.map(t=>`<path d="${d}" transform="${t}" ${f}/>`).join(''),xy=d.match(/-?\d+/g);
+  return `<g class="mz" data-m="${m}">${c?`<g ${NP}><g filter="url(#bg)" opacity=".6">${P(`fill="${c}"`)}</g>${P(`fill="${c}" style="mix-blend-mode:color;pointer-events:none"`)}${P(`fill="${c}" opacity=".32" style="mix-blend-mode:screen;pointer-events:none"`)}</g>`:''}${P(`class="gl" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" filter="url(#bg)" ${NP}`)}${P('class="ol" fill="transparent" stroke="none"')}${DBG?`<g ${NP}>${P('fill="none" stroke="#ff3b30" stroke-width="1"')}<text x="${cx+(+xy[0])}" y="${+xy[1]}" font-size="9" fill="#ffd60a" stroke="#000" stroke-width=".4">${m}</text></g>`:''}</g>`}).join('');
+ return `<img src="body-base.webp" alt="" draggable="false"><svg viewBox="0 0 895 1120" preserveAspectRatio="xMidYMid meet">${g(FR,237)}${g(BK,657)}</svg>`};
 function applySel(m){document.querySelectorAll('#bm [data-m]').forEach(e=>e.classList.toggle('on',e.dataset.m==m));$('#bm').classList.toggle('hs',!!m);document.querySelectorAll('[data-r]').forEach(e=>e.classList.toggle('on',e.dataset.r==m));
  const sl=$('#sl');if(!sl)return;if(!m){sl.classList.remove('on');return}const h=FIG.H[m],pc=h?Math.round(h.sc/FIG.mx*100):0,c=hc(FIG.H,m,FIG.mx);
  sl.innerHTML=`<div class="flex items-center gap-2"><i style="width:11px;height:11px;border-radius:50%;background:${c}"></i><b style="font-size:17px">${m}</b><span class="mt" style="margin:0">${parent(m)}</span><span class="grow"></span><b style="color:${h?c:'#8e8e93'};font-size:13px;white-space:nowrap">${h?lvl(pc)+' · %'+pc:'Çalışmadı'}</b></div><div class="bar" style="margin:7px 0 0"><i style="width:${pc}%;background:${c}"></i></div>`;sl.classList.add('on')}
@@ -261,11 +271,11 @@ const setSel=m=>{sm=m;applySel(m);$('#mi').innerHTML=mInfo(m);if(m&&!$('#sl')){}
 const pick=m=>setSel(sm==m?'':m);
 function initM(l,H,mx){const bm=$('#bm');if(!bm)return;FIG.H=H;FIG.mx=mx;if(sm)applySel(sm);bm.onclick=e=>{const g=e.target.closest&&e.target.closest('[data-m]');pick(g?g.dataset.m:'')}}
 const mStat=m=>{const wl=[wkOf(today())];for(let i=0;i<5;i++)wl.unshift(prevWk(wl[0]));let last=0,wk=0;const v6=Array(6).fill(0),dy=new Set();
- db.logs.forEach(l=>{let n=0,v=0;l.ex.forEach(e=>{if(acts(e).p.includes(m)){const w=e.sets.filter(x=>x.t=='Ç');n+=w.length;v+=w.reduce((a,x)=>a+x.w*x.r,0)}});if(!n)return;last=Math.max(last,l.ts||0);const i=wl.indexOf(wkOf(l.date));if(i>=0)v6[i]+=v;if(i==5){wk+=n;dy.add(l.date)}});return{last,wk,fr:dy.size,v6}};
-const mInfo=m=>{if(!m)return `<div class="mi"><span class="sub" style="margin:0">Döndürmek için sürükle, bir kasa dokunup detayını gör.</span></div>`;
+ db.logs.forEach(l=>{let n=0,v=0;l.ex.forEach(e=>{if(acts(e).p.includes(m)){const w=e.sets.filter(x=>x.t!='I');n+=w.length;v+=w.reduce((a,x)=>a+x.w*x.r,0)}});if(!n)return;last=Math.max(last,l.ts||0);const i=wl.indexOf(wkOf(l.date));if(i>=0)v6[i]+=v;if(i==5){wk+=n;dy.add(l.date)}});return{last,wk,fr:dy.size,v6}};
+const mInfo=m=>{if(!m)return `<div class="mi"><span class="sub" style="margin:0">Bir kasa dokunup detayını gör.</span></div>`;
  const l=byId(cl),H=heat(l),mx=Math.max(1,...Object.values(H).map(x=>x.sc)),h=H[m],col=hc(H,m,mx),pc=h?Math.round(h.sc/mx*100):0;let vl=0;
- const ex=l.ex.map(e=>{const{p,s}=acts(e),r=p.includes(m)?'Ana':s.includes(m)?'Yardımcı':'',ws=e.sets.filter(x=>x.t=='Ç');if(r=='Ana')vl+=ws.reduce((a,x)=>a+x.w*x.r,0);return r&&ws.length?{n:e.name,r,c:ws.length,b:best(e)}:null}).filter(Boolean),
- wk=db.logs.filter(x=>Date.now()-(x.ts||0)<6048e5).reduce((a,x)=>a+x.ex.reduce((b,e)=>b+(acts(e).p.includes(m)?e.sets.filter(z=>z.t=='Ç').length:0),0),0);
+ const ex=l.ex.map(e=>{const{p,s}=acts(e),r=p.includes(m)?'Ana':s.includes(m)?'Yardımcı':'',ws=e.sets.filter(x=>x.t!='I');if(r=='Ana')vl+=ws.reduce((a,x)=>a+x.w*x.r,0);return r&&ws.length?{n:e.name,r,c:ws.length,b:best(e)}:null}).filter(Boolean),
+ wk=db.logs.filter(x=>Date.now()-(x.ts||0)<6048e5).reduce((a,x)=>a+x.ex.reduce((b,e)=>b+(acts(e).p.includes(m)?e.sets.filter(z=>z.t!='I').length:0),0),0);
  return `<div class="mi"><div class="flex items-center gap-2"><i style="width:12px;height:12px;border-radius:50%;background:${col}"></i><b class="big">${m}</b><span class="mt" style="margin:0">${parent(m)}</span><span class="grow"></span><b style="color:${h?col:'#8e8e93'};font-size:14px;white-space:nowrap">${h?lvl(pc)+' · %'+pc:'Çalışmadı'}</b></div>
  <div class="bar" style="margin:8px 0"><i style="width:${pc}%;background:${col}"></i></div><div class="sub" style="margin:0 0 10px;font-size:14px">${FN[m]||''}</div>
  ${(()=>{const S=mStat(m),el=(Date.now()-S.last)/36e5,rec=({'Göğüs':60,'Sırt':60,'Bacak':72,'Omuz':48,'Kol':48,'Karın':36}[parent(m)]||48)*(pc>=85?1.25:pc<30?.7:1),left=Math.max(0,rec-el),ago=el<3?'Az önce':el<24?Math.round(el)+' sa önce':Math.floor(el/24)+' gün önce',rd2=el>=rec?'Ağır':el>=rec*.6?'Orta':'Hafif',
@@ -280,14 +290,14 @@ const muscleCard=(l,H,mx)=>{FIG.id=l.id;
  const rows=Object.entries(H).sort((a,b)=>b[1].sc-a[1].sc).slice(0,10),fib=[...new Set([...FR,...BK].map(x=>fa(x[0])))].map(a=>`<pattern id="fb${a}" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(${a})"><path d="M0 1H3" stroke="#000" stroke-opacity=".2" stroke-width=".45"/><path d="M0 1.7H3" stroke="#fff" stroke-opacity=".06" stroke-width=".3"/></pattern>`).join('');
  return `<div class="card">
  <div class="flex items-center justify-between"><b class="big">Çalışan Kaslar</b><span class="sub" style="margin:0;font-size:12px">bir kasa dokun</span></div>
- <div id="bm" class="bm">${figSvg(FR,H,mx,'f')}${figSvg(BK,H,mx,'b')}<div class="fl"><span>ÖN</span><span>ARKA</span></div><div id="sl" class="ovl"></div></div>
+ <div id="bm" class="bm">${bodyMap(H,mx)}<div class="fl"><span>ÖN</span><span>ARKA</span></div><div id="sl" class="ovl"></div></div>
  <div class="lg"></div><div class="flex justify-between sub" style="margin:2px 0 6px;font-size:12px"><span>Hafif</span><span>Yoğun</span></div>
  <div id="mi">${mInfo(sm)}</div>
  ${rows.map(([m,h])=>`<div class="flex items-center gap-2 mr${sm==m?' on':''}" data-r="${m}" onclick="pick('${m}')"><i style="width:10px;height:10px;border-radius:50%;background:${hc(H,m,mx)}"></i><span class="grow">${m} <span class="sub" style="margin:0">· ${parent(m)}</span></span><span class="sub" style="margin:0">${h.ps?h.ps+' ana':''}${h.ps&&h.ss?' · ':''}${h.ss?h.ss+' yardımcı':''}</span></div>`).join('')}</div>`};
-const sstats=l=>{const a=l.ex.flatMap(e=>e.sets.map(s=>({...s,nm:e.name}))),hv=a.filter(s=>s.t=='Ç').reduce((x,s)=>!x||s.w>x.w||(s.w==x.w&&s.r>x.r)?s:x,null),
+const sstats=l=>{const a=l.ex.flatMap(e=>e.sets.map(s=>({...s,nm:e.name}))),hv=a.filter(s=>s.t!='I').reduce((x,s)=>!x||s.w>x.w||(s.w==x.w&&s.r>x.r)?s:x,null),
  ts=a.map(s=>s.at).filter(Boolean).sort((x,y)=>x-y),g=[];for(let i=1;i<ts.length;i++){const d=(ts[i]-ts[i-1])/1e3;if(d>=15&&d<=900)g.push(d)}
  return{reps:a.reduce((x,s)=>x+s.r,0),sets:a.length,hv,gap:g.length?Math.round(g.reduce((x,y)=>x+y)/g.length):0}};
-const best=e=>e.sets.filter(s=>s.t=='Ç').reduce((a,s)=>!a||(s.w>0?e1(s.w,s.r):s.r)>(a.w>0?e1(a.w,a.r):a.r)?s:a,null);
+const best=e=>e.sets.filter(s=>s.t!='I').reduce((a,s)=>!a||(s.w>0?e1(s.w,s.r):s.r)>(a.w>0?e1(a.w,a.r):a.r)?s:a,null);
 const prInfo=l=>{const i=db.logs.findIndex(x=>x.id==l.id);return(l.prs||[]).map(n=>{const e=l.ex.find(x=>x.name==n);return e&&{n,a:bestRM(e.sets),b:Math.max(0,...db.logs.slice(0,Math.max(0,i)).flatMap(x=>x.ex.filter(y=>y.name==n).map(y=>bestRM(y.sets))))}}).filter(Boolean)};
 
 const TH={'Yeşil':['#30D158','#0b3d1c'],'Mavi':['#0A84FF','#0a2a52'],'Turuncu':['#FF9F0A','#4a2c05'],'Mor':['#BF5AF2','#35154a'],'Kırmızı':['#FF453A','#4a1410']};
@@ -329,18 +339,37 @@ async function png(){try{const c=await html2canvas($('#cd'),{scale:3.6,backgroun
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='antrenman.png';a.click()})}catch{alert('Görsel oluşturulamadı (html2canvas yüklenmemiş olabilir).')}}
 
 /* ---------- Görünümler ---------- */
-const mtags=e=>{const p=acts(e).p;return p.length?`<div style="margin-top:6px">${p.slice(0,3).map(m=>`<span class="mt">${m}</span>`).join('')}</div>`:''};
-const setRow=(i,j,s,h)=>{const g=h&&h.sets[j]||{};
- return `<div class="set${s.done?' dn':''}" data-k="${i},${j}"><div class="flex items-center gap-2 mt-2"><button class="tag ${s.t=='I'?'i':'c'}" onclick="tg(${i},${j})">${s.t}</button>
- <button class="sq" onclick="adj(${i},${j},-1)">−</button><input type="number" inputmode="decimal" step="0.5" placeholder="${g.w!=null?dv(g.w):un()}" value="${dv(s.w)}" oninput="inp(${i},${j},'w',this)">
- <button class="sq" onclick="adj(${i},${j},1)">+</button><input type="number" inputmode="numeric" placeholder="${g.r??'tekrar'}" value="${s.r}" oninput="inp(${i},${j},'r',this)">
+const mtags=e=>{const p=acts(e).p;return p.length?`<div style="margin-top:6px">${e.ss?`<span class="pill">Süperset ${esc(e.ss)}</span> `:''}${p.slice(0,3).map(m=>`<span class="mt">${m}</span>`).join('')}</div>`:''};
+const setRow=(i,j,s)=>{const g=gh(i,j),has=g.w!=null||g.r!=null;
+ return `<div class="set${s.done?' dn':''}" data-k="${i},${j}"><div class="flex items-center gap-2 mt-2"><button class="tag ${s.t=='I'?'i':s.t=='D'?'d':'c'}" onclick="tg(${i},${j})">${s.t}</button>
+ <button class="pv" data-w="${has?dv(g.w):''}" data-r="${g.r??''}" onclick="fillPv(this.closest('.set'))">${has?dv(g.w)+'×'+g.r:'–'}</button>
+ <input class="ni" data-f="w" type="number" inputmode="decimal" step="0.5" placeholder="${g.w!=null?dv(g.w):un()}" value="${dv(s.w)}" oninput="inp(${i},${j},'w',this)">
+ <input class="ni" data-f="r" type="number" inputmode="numeric" placeholder="${g.r??'tekrar'}" value="${s.r}" oninput="inp(${i},${j},'r',this)">
  <button class="ck" onclick="done(${i},${j})">✓</button></div>${U()=='both'?`<div class="lb sub" style="margin:4px 0 0;font-size:13px">${lbT(s.w)}</div>`:''}
- <div class="flex items-center gap-2 mt-2 flex-wrap">${['Kolay','İdeal','Tükeniş'].map((n,k)=>`<button class="chip${s.rpe==k+1?' on':''}" onclick="rpe(${i},${j},${k+1})">${n}</button>`).join('')}<span class="grow"></span>
+ <div class="stp items-center gap-2 mt-2 flex-wrap">${['Kolay','İdeal','Tükeniş'].map((n,k)=>`<button class="chip${s.rpe==k+1?' on':''}" onclick="rpe(${i},${j},${k+1})">${n}</button>`).join('')}<span class="grow"></span>
  ${j?`<button class="ic" onclick="cp(${i},${j})">Kopyala</button>`:''}<button class="ic" onclick="sn(${i},${j})">${s.n?'Notu düzenle':'Not'}</button><button class="ic r" onclick="del(${i},${j})">Sil</button></div>${s.n?`<div class="sub" style="margin:6px 0 0">Not: ${esc(s.n)}</div>`:''}</div>`};
 const wkS=k=>{const L=db.logs.filter(l=>wkOf(l.date)==k);return{n:new Set(L.map(l=>l.date)).size,v:L.reduce((a,l)=>a+l.vol,0),p:L.reduce((a,l)=>a+(l.prs||[]).length,0)}};
 const prevWk=k=>{const d=new Date(k+'T00:00');return ds(new Date(d.getFullYear(),d.getMonth(),d.getDate()-7))};
 const dl=(a,b,f=x=>x)=>a==b?'<span>–</span>':`<span style="color:${a>b?'var(--g)':'var(--r)'}">${a>b?'▲':'▼'} ${f(Math.abs(a-b))}</span>`;
-function vWork(){const d=db.draft;
+const SSC=['#0A84FF','#FF9F0A','#BF5AF2','#FF453A','#64D2FF'],ssc=k=>SSC[(k.charCodeAt(0)||0)%5];
+const mv=(i,n)=>{const a=db.draft.ex,k=i+n;if(k<0||k>=a.length)return;[a[i],a[k]]=[a[k],a[i]];if(db.draft.cur==i)db.draft.cur=k;else if(db.draft.cur==k)db.draft.cur=i;sv()};
+const vAct=d=>{const X=d.ex.map((e,i)=>[e,i]),rem=X.filter(([e])=>!e.fin),dn=X.filter(([e])=>e.fin);
+ const card=([e,i])=>{const op=d.cur==i,c=e.sets.filter(s=>s.done).length,sg=sug(last(e.name),e),bd=e.ss?`border-left:4px solid ${ssc(e.ss)};`:'';
+  const hd=`<div class="flex justify-between items-center gap-2"${op?'':` onclick="opn(${i})"`}><b class="big">${esc(e.name)}</b><span class="sub" style="margin:0;white-space:nowrap">${c}/${e.sets.length} set${op?'':' ›'}</span></div>`;
+  const sm=`${mtags(e)}<div class="sub" style="margin:6px 0 0">Hedef ${e.min}–${e.max} tekrar${sg&&!op?' · '+sg:''}</div>`;
+  if(!op)return `<div class="card" style="${bd}">${hd}${sm}</div>`;
+  return `<div class="card" style="${bd}">${hd}${sm}${sg?`<div style="margin-top:8px"><span class="pill">${sg}</span></div>`:''}
+  <div class="flex items-center"><button class="ic" onclick="hist(${i})">Geçmiş</button><button class="ic" onclick="en(${i})">${e.note?'Notu düzenle':'Not'}</button><span class="grow"></span><button class="ic" onclick="mv(${i},-1)">↑</button><button class="ic" onclick="mv(${i},1)">↓</button><button class="ic" onclick="bk()">Kapat</button></div>
+  ${e.note?`<div class="sub" style="margin:0 0 4px">Not: ${esc(e.note)}</div>`:''}${e.sets.map((s,j)=>setRow(i,j,s)).join('')}
+  <div class="flex"><button class="link" onclick="addSet(${i})">Set ekle</button><button class="link" onclick="warm(${i})">Isınma</button><button class="link" onclick="plate(${i})">Plaka</button></div><button class="btn w" onclick="okEx(${i})">Hareketi Onayla</button></div>`};
+ return `<h1 class="lt">${esc(d.name)}</h1><p class="sub" id="el"></p>`+(rem.length?`<p class="sub">Sıradaki hareketi seç</p>`+rem.map(card).join(''):`<div class="card"><b class="big">Tüm hareketler tamam</b><p class="sub" style="margin:4px 0 0">Antrenmanı bitirip özetini görebilirsin.</p></div>`)+
+ (dn.length?`<p class="sub" style="margin-top:18px">Tamamlananlar</p>`+dn.map(([e,i])=>`<div class="card flex justify-between items-center" onclick="opn(${i})"><span>${esc(e.name)}</span><span class="sub" style="margin:0">${e.sets.filter(x=>x.done).length} set ✓</span></div>`).join(''):'')+
+ `<button class="link" onclick="libSheet(addEx)">+ Hareket ekle</button><button class="btn w" onclick="finish()">Antrenmanı Bitir</button><button class="link r" onclick="cancel()">Antrenmanı İptal Et</button>`};
+const vHome=()=>{const k=wkOf(today()),n=new Set(db.logs.filter(l=>wkOf(l.date)==k).map(l=>l.date)).size,g=db.settings.goal,sid=db.program.length?suggest().list[0].p.id:'',oth=db.program.filter(p=>p.id!=sid);
+ return `<h1 class="lt">Antrenman</h1><p class="sub">${new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'})}</p>
+ <div class="card"><div class="flex justify-between"><b>Bu hafta</b><span class="sub" style="margin:0">${n}/${g} antrenman</span></div><div class="bar" style="margin-top:8px"><i style="width:${Math.min(1,n/g)*100}%"></i></div></div>
+ ${todayCard()}${bkCard()}`+(db.program.length?`<p class="sub">Program Günlerim</p>`+oth.map(p=>`<div class="card flex justify-between items-center"><div><b class="big">${esc(p.name)}</b><div class="sub" style="margin:2px 0 0">${p.ex.length} hareket, ${p.ex.reduce((a,e)=>a+e.sets,0)} set</div></div><button class="btn" onclick="startDay('${p.id}')">Başlat</button></div>`).join(''):'<p class="sub">Programım sekmesinden bir gün ekle.</p><button class="link" onclick="startFree()">Serbest / Boş Antrenman Başlat</button>')};
+function vWork(){const d=db.draft;if(d)return vAct(d);return vHome();
  if(!d){const li=db.logs.at(-1),idx=li?(db.program.findIndex(p=>p.id==li.dayId)+1)%Math.max(1,db.program.length):0,
   k=wkOf(today()),n=new Set(db.logs.filter(l=>wkOf(l.date)==k).map(l=>l.date)).size,g=db.settings.goal,a=wkS(k),b=wkS(prevWk(k)),kf=x=>rd(cv(x)/1e3)+'k';
   return `<h1 class="lt">Antrenman</h1><p class="sub">${new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'})}</p>
@@ -357,11 +386,13 @@ function vWork(){const d=db.draft;
   `<button class="link" onclick="libSheet(addEx)">+ Hareket ekle</button><button class="btn w" onclick="finish()">Antrenmanı Bitir</button><button class="link r" onclick="cancel()">Antrenmanı İptal Et</button>`}
  const i=d.cur,e=d.ex[i],h=last(e.name),sg=sug(h,e);
  return `<button class="back" onclick="bk()">‹ Hareketler</button><h1 class="lt" style="margin-top:0">${esc(e.name)}</h1><p class="sub" id="el" style="margin-bottom:8px"></p>
- <div class="card"><div class="flex justify-between items-center gap-2"><div class="sub" style="margin:0">Hedef ${e.min}–${e.max} tekrar${e.note?' · '+esc(e.note):''}</div><button class="ic" onclick="en(${i})">Not</button></div>${mtags(e)}${sg?`<div style="margin-top:8px"><span class="pill">${sg}</span></div>`:''}
+ <div class="card"><div class="flex justify-between items-center gap-2"><div class="sub" style="margin:0">Hedef ${e.min}–${e.max} tekrar${e.note?' · '+esc(e.note):''}</div><button class="ic" onclick="hist(${i})">Geçmiş</button><button class="ic" onclick="en(${i})">Not</button></div>${mtags(e)}${sg?`<div style="margin-top:8px"><span class="pill">${sg}</span></div>`:''}
  ${e.sets.map((s,j)=>setRow(i,j,s,h)).join('')}<div class="flex"><button class="link" onclick="addSet(${i})">Set ekle</button><button class="link" onclick="warm(${i})">Isınma</button><button class="link" onclick="plate(${i})">Plaka</button></div></div>
  <button class="btn w" onclick="okEx(${i})">Hareketi Onayla</button>`}
 
 const wkOf=k=>{const d=new Date(k+'T00:00');return ds(new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7))};
+let hq='',hf='Tümü';
+const hList=()=>{const q=nz(hq.trim());return [...db.logs].reverse().filter(l=>(hf=='Tümü'||(hf=='Rekorlar'?(l.prs||[]).length:l.name==hf))&&(!q||nz(l.name+' '+l.ex.map(e=>e.name).join(' ')).includes(q))).map(l=>`<div class="card flex justify-between items-center" onclick="detail('${l.id}')"><div><b>${esc(l.name)}${(l.prs||[]).length?' 🏆':''}</b><div class="sub" style="margin:0">${fd(l.date)} · ${fmt(l.dur/1e3|0)}</div></div><span class="sub" style="margin:0">${wp(l.vol)} ›</span></div>`).join('')||'<p class="sub">Eşleşen antrenman yok.</p>'};
 function vHist(){const v={};db.logs.forEach(l=>v[l.date]=(v[l.date]||0)+l.vol);
  const n=new Date(),m0=new Date(n.getFullYear(),n.getMonth(),n.getDate()-(n.getDay()+6)%7-17*7);let cells='';
  for(let i=0;i<126;i++){const d=new Date(m0.getFullYear(),m0.getMonth(),m0.getDate()+i),k=ds(d),x=v[k]?1+(v[k]>5000)+(v[k]>10000):0;cells+=`<i class="hc h${x}${d>n?' fu':''}"></i>`}
@@ -369,9 +400,7 @@ function vHist(){const v={};db.logs.forEach(l=>v[l.date]=(v[l.date]||0)+l.vol);
  const b=db.body.slice(-4).reverse();
  return `<h1 class="lt">Geçmiş</h1><div class="g2"><div class="card"><b>${st}</b><span class="sub">haftalık seri</span></div><div class="card"><b>${db.logs.length}</b><span class="sub">antrenman</span></div></div>
  <div class="card"><div class="hm">${cells}</div><p class="sub" style="margin:8px 0 0">Son 18 hafta. Koyu yeşil daha yüksek hacim demek.</p></div>
- <div class="card"><div class="flex justify-between items-center"><b class="big">Vücut Ölçüleri</b><button class="link" style="width:auto;padding:0" onclick="bodySheet()">Ölçü ekle</button></div>
- ${b.map(x=>`<div class="flex justify-between sub" style="margin:6px 0 0"><span>${fd(x.d)}</span><span>${x.kg?wt(x.kg):'–'} · bel ${x.bel??'–'} · göğüs ${x.gogus??'–'}</span></div>`).join('')||'<p class="sub" style="margin:6px 0 0">Haftada bir kilo ve ölçülerini kaydet.</p>'}</div>`+
- [...db.logs].reverse().map(l=>`<div class="card flex justify-between items-center" onclick="detail('${l.id}')"><div><b>${esc(l.name)}</b><div class="sub" style="margin:0">${fd(l.date)} · ${fmt(l.dur/1e3|0)}</div></div><span class="sub" style="margin:0">${wp(l.vol)} ›</span></div>`).join('')}
+ <div class="card" style="padding:8px"><input id="hq" class="in" style="margin:0" placeholder="Ara: antrenman veya hareket" value="${esc(hq)}" oninput="hq=this.value;$('#hl').innerHTML=hList()"></div><div class="flex" style="gap:6px;overflow-x:auto;margin-bottom:10px">${['Tümü',...db.program.map(p=>p.name),'Rekorlar'].map(c=>`<button class="chip${hf==c?' on':''}" style="white-space:nowrap" data-c="${esc(c)}" onclick="hf=this.dataset.c;render()">${esc(c)}</button>`).join('')}</div><div id="hl">${hList()}</div>`}
 function detail(id){const l=byId(id);sheet(`<h2 class="big">${esc(l.name)}</h2><p class="sub">${fd(l.date)} · ${fmt(l.dur/1e3|0)} · ${wp(l.vol)}</p>
  ${l.ex.map(e=>`<div class="row"><b>${esc(e.name)}</b>${e.note?`<div class="sub" style="margin:0">Not: ${esc(e.note)}</div>`:''}<div class="sub" style="margin:0">${e.sets.map(s=>`${s.t=='I'?'I ':''}${dv(s.w)}×${s.r}`).join(' · ')} (${un()})</div>${e.sets.filter(s=>s.n).map(s=>`<div class="sub" style="margin:0">${dv(s.w)}×${s.r}: ${esc(s.n)}</div>`).join('')}</div>`).join('')}
  <button class="btn w" style="background:var(--c2);color:var(--b)" onclick="editLog('${id}')">Düzenle</button><button class="btn w" onclick="share(byId('${id}'))">Paylaşım Kartı</button><button class="link r" onclick="delLog('${id}')">Antrenmanı Sil</button>`)}
@@ -382,7 +411,7 @@ function bsave(){const e={d:today()};['kg','bel','gogus'].forEach(k=>{const v=pa
  db.body=db.body.filter(x=>x.d!=e.d);db.body.push(e);db.body.sort((a,b)=>a.d<b.d?-1:1);save();closeSheet();render()}
 
 let mm='ana';
-const mCard=()=>{const t=Date.now(),D=864e5,cnt=(a,b)=>{const o={};db.logs.forEach(l=>{const g=(t-(l.ts||0))/D;if(g>=a&&g<b)l.ex.forEach(e=>{const n=e.sets.filter(x=>x.t=='Ç').length,p=acts(e).p;if(!n)return;p.forEach(m=>o[m]=(o[m]||0)+n);new Set(p.map(parent)).forEach(k=>o['#'+k]=(o['#'+k]||0)+n)})});return o};
+const mCard=()=>{const t=Date.now(),D=864e5,cnt=(a,b)=>{const o={};db.logs.forEach(l=>{const g=(t-(l.ts||0))/D;if(g>=a&&g<b)l.ex.forEach(e=>{const n=e.sets.filter(x=>x.t!='I').length,p=acts(e).p;if(!n)return;p.forEach(m=>o[m]=(o[m]||0)+n);new Set(p.map(parent)).forEach(k=>o['#'+k]=(o['#'+k]||0)+n)})});return o};
  const A=cnt(0,7),B=cnt(7,14),det=mm=='detay';
  const rows=det?Object.entries(MG).map(([g,a])=>[g,a.map(m=>[m,A[m]||0,B[m]||0])]):[['',Object.keys(MG).map(g=>[g,A['#'+g]||0,B['#'+g]||0])]];
  const mx=Math.max(1,...rows.flatMap(r=>r[1].map(x=>x[1])));
@@ -392,41 +421,57 @@ let sel;const CH={};
 const mk=(id,type,lab,ds,y1)=>{if(typeof Chart=='undefined'||!$('#'+id))return;CH[id]&&CH[id].destroy();const tk={ticks:{color:'#8E8E93'}};
  CH[id]=new Chart($('#'+id),{type,data:{labels:lab,datasets:ds},options:{maintainAspectRatio:false,plugins:{legend:{display:ds.length>1,labels:{color:'#8E8E93',boxWidth:12}}},scales:{x:{...tk,grid:{display:false}},y:{...tk,grid:{color:'#2C2C2E'}},...(y1?{y1:{...tk,position:'right',grid:{display:false}}}:{})}}})};
 const cvs=(id,t)=>`<div class="card"><b class="big">${t}</b><div style="height:220px;margin-top:8px"><canvas id="${id}"></canvas></div></div>`;
-function vStats(){const names=[...new Set(db.logs.flatMap(l=>l.ex.map(e=>e.name)))].sort();let h=`<h1 class="lt">İstatistikler</h1>`;
+const weekCard=()=>{const k=wkOf(today()),a=wkS(k),b=wkS(prevWk(k)),kf=x=>rd(cv(x)/1e3)+'k';return `<div class="card"><b class="big">Haftalık Özet</b><p class="sub" style="margin:2px 0 10px">Bu hafta, geçen haftayla kıyaslı</p><div class="g3"><div><b>${a.n}</b>antrenman<br>${dl(a.n,b.n)}</div><div><b>${kf(a.v)}</b>hacim (${un()})<br>${dl(a.v,b.v,kf)}</div><div><b>${a.p}</b>rekor<br>${dl(a.p,b.p)}</div></div></div>`};
+let sgm='vol';
+const bodyTab=()=>{const b=db.body.slice(-4).reverse();return `<div class="card"><div class="flex justify-between items-center"><b class="big">Ölçüler</b><button class="link" style="width:auto;padding:0" onclick="bodySheet()">Ölçü ekle</button></div>${b.map(x=>`<div class="flex justify-between sub" style="margin:6px 0 0"><span>${fd(x.d)}</span><span>${x.kg?wt(x.kg):'–'} · bel ${x.bel??'–'} · göğüs ${x.gogus??'–'}</span></div>`).join('')||'<p class="sub" style="margin:6px 0 0">Haftada bir kilo ve ölçülerini kaydet.</p>'}</div>`+(db.body.filter(x=>x.kg).length>1?cvs('bw','Vücut kilosu'):'')+(db.body.filter(x=>x.bel||x.gogus).length>1?cvs('bodyChart','Bel ve göğüs (cm)'):'')};
+function vStats(){const names=[...new Set(db.logs.flatMap(l=>l.ex.map(e=>e.name)))].sort();let h=`<h1 class="lt">İstatistikler</h1><div class="seg"><button class="${sgm=='vol'?'on':''}" onclick="sgm='vol';render()">Hacim & Gelişim</button><button class="${sgm=='body'?'on':''}" onclick="sgm='body';render()">Vücut Ölçüleri</button></div>`;if(sgm=='body')return h+bodyTab();
  if(!names.length)h+=`<p class="sub">İlk antrenmanını bitirdiğinde hacim ve gelişim grafikleri burada görünür.</p>`;
  else{sel=names.includes(sel)?sel:names[0];
-  const pr=names.map(n=>{let b=null;db.logs.forEach(l=>{const e=l.ex.find(x=>x.name==n);e&&e.sets.forEach(s=>{if(s.t=='Ç'&&s.w>0){const m=e1(s.w,s.r);if(!b||m>b.m)b={n,m,w:s.w,r:s.r,d:l.date}}})});return b}).filter(Boolean).sort((a,b)=>b.m-a.m);
+  const pr=names.map(n=>{let b=null;db.logs.forEach(l=>{const e=l.ex.find(x=>x.name==n);e&&e.sets.forEach(s=>{if(s.t!='I'&&s.w>0){const m=e1(s.w,s.r);if(!b||m>b.m)b={n,m,w:s.w,r:s.r,d:l.date}}})});return b}).filter(Boolean).sort((a,b)=>b.m-a.m);
   h+=`<div class="g2"><div class="card"><b>${wp(db.logs.reduce((a,l)=>a+l.vol,0))}</b><span class="sub">toplam hacim</span></div><div class="card"><b>${db.logs.length}</b><span class="sub">antrenman</span></div></div>`+
-  cvs('wv','Haftalık hacim')+mCard()+
+  cvs('wv','Haftalık hacim')+weekCard()+goalCard()+mCard()+
   `<div class="card"><select class="in" onchange="sel=this.value;render()">${names.map(n=>`<option ${n==sel?'selected':''}>${esc(n)}</option>`).join('')}</select><div style="height:240px"><canvas id="ch"></canvas></div><p class="sub" style="margin:8px 0 0">1RM, Epley formülüyle hesaplanır: ağırlık × (1 + tekrar / 30).</p></div>`+
   `<div class="card"><b class="big">Kişisel Rekorlar</b><p class="sub" style="margin:2px 0 6px">En yüksek tahmini 1RM</p>${pr.map(x=>`<div class="flex justify-between items-center row"><div><b>${esc(x.n)}</b><div class="sub" style="margin:0">${fd(x.d)}</div></div><div style="text-align:right"><b>${wt(x.m)}</b><div class="sub" style="margin:0">${dv(x.w)} × ${x.r}</div></div></div>`).join('')||'<p class="sub">Ağırlıklı çalışma seti kaydedince burada görünür.</p>'}</div>`}
- return h+(db.body.filter(x=>x.kg).length>1?cvs('bw','Vücut kilosu'):`<div class="card"><b class="big">Vücut kilosu</b><p class="sub" style="margin:4px 0 0">Grafik için Geçmiş sekmesinden en az iki ölçüm kaydet.</p></div>`)+(db.body.filter(x=>x.bel||x.gogus).length>1?cvs('bm','Bel ve göğüs (cm)'):'')}
+ return h}
 function draw(){const u=un();
  if($('#wv')){const n=new Date(),m={},L=[],V=[];db.logs.forEach(l=>{const k=wkOf(l.date);m[k]=(m[k]||0)+l.vol});
   for(let i=11;i>=0;i--){const k=ds(new Date(n.getFullYear(),n.getMonth(),n.getDate()-(n.getDay()+6)%7-i*7));L.push(k.slice(5));V.push(Math.round(cv(m[k]||0)))}
   mk('wv','bar',L,[{label:`Hacim (${u})`,data:V,backgroundColor:'#30D158',borderRadius:5}])}
- if($('#ch')){const p=db.logs.filter(l=>l.ex.some(e=>e.name==sel)).map(l=>{const t=l.ex.find(e=>e.name==sel).sets;return{d:l.date.slice(5),m:rd(cv(bestRM(t))),v:Math.round(cv(t.filter(x=>x.t=='Ç').reduce((a,x)=>a+x.w*x.r,0)))}});
+ if($('#ch')){const p=db.logs.filter(l=>l.ex.some(e=>e.name==sel)).map(l=>{const t=l.ex.find(e=>e.name==sel).sets;return{d:l.date.slice(5),m:rd(cv(bestRM(t))),v:Math.round(cv(t.filter(x=>x.t!='I').reduce((a,x)=>a+x.w*x.r,0)))}});
   mk('ch','line',p.map(x=>x.d),[{label:`1RM (${u})`,data:p.map(x=>x.m),borderColor:'#30D158',backgroundColor:'#30D15830',fill:true,tension:.35,pointRadius:3},{label:`Hacim (${u})`,data:p.map(x=>x.v),borderColor:'#0A84FF',borderDash:[4,4],tension:.35,pointRadius:2,yAxisID:'y1'}],1)}
- if($('#bm')){const b=db.body.filter(x=>x.bel||x.gogus);mk('bm','line',b.map(x=>x.d.slice(5)),[{label:'Bel (cm)',data:b.map(x=>x.bel??null),borderColor:'#BF5AF2',tension:.35,pointRadius:3,spanGaps:true},{label:'Göğüs (cm)',data:b.map(x=>x.gogus??null),borderColor:'#64D2FF',tension:.35,pointRadius:3,spanGaps:true}])}
+ if($('#bodyChart')){const b=db.body.filter(x=>x.bel||x.gogus);mk('bodyChart','line',b.map(x=>x.d.slice(5)),[{label:'Bel (cm)',data:b.map(x=>x.bel??null),borderColor:'#BF5AF2',tension:.35,pointRadius:3,spanGaps:true},{label:'Göğüs (cm)',data:b.map(x=>x.gogus??null),borderColor:'#64D2FF',tension:.35,pointRadius:3,spanGaps:true}])}
  if($('#bw')){const b=db.body.filter(x=>x.kg);mk('bw','line',b.map(x=>x.d.slice(5)),[{label:`Kilo (${u})`,data:b.map(x=>rd(cv(x.kg))),borderColor:'#FF9F0A',backgroundColor:'#FF9F0A30',fill:true,tension:.35,pointRadius:3}])}}
 
 const ps=(i,j,n)=>{const e=db.program[i].ex[j];e.sets=Math.max(1,e.sets+n);sv()},pn=(i,j,v)=>{const e=db.program[i].ex[j],k=LIB[v.trim().toLowerCase()];e.name=v;if(k)e.m=k;sv()},tm=(i,j,v)=>{db.program[i].ex[j].m=v;sv()},
  pdel=(i,j)=>dw('Hareket silindi',()=>db.program[i].ex.splice(j,1)),
  tr=(i,j,k,v)=>{const e=db.program[i].ex[j];e[k]=Math.max(1,parseInt(v)||e[k]);if(e.max<e.min)k=='min'?e.max=e.min:e.min=e.max;sv()};
+const pmv=(i,j,d)=>{const a=db.program[i].ex,k=j+d;if(k<0||k>=a.length)return;[a[j],a[k]]=[a[k],a[j]];sv()},pf=(i,j,k,v)=>{db.program[i].ex[j][k]=k=='rest'?Math.max(0,parseInt(v)||0):v.trim().toUpperCase().slice(0,2);sv()};
 const padd=i=>libSheet((n,m)=>{db.program[i].ex.push({id:uid(),name:n,sets:3,min:8,max:12,m:m||muscle(n)||''});sv()}),aday=()=>{db.program.push({id:uid(),name:'Yeni gün',ex:[]});sv()};
 const dday=i=>dw('Gün silindi',()=>db.program.splice(i,1));
-function vProg(){return `<h1 class="lt">Programım</h1><p class="sub">Günleri ve hedef set sayılarını düzenle.</p>`+
- db.program.map((p,i)=>`<div class="card"><input class="in big" value="${esc(p.name)}" onchange="db.program[${i}].name=this.value;save()">`+
- p.ex.map((e,j)=>`<div class="flex items-center gap-2 row"><input class="in grow" style="margin:0;font-size:16px" value="${esc(e.name)}" onchange="pn(${i},${j},this.value)">
- <button class="sq" onclick="ps(${i},${j},-1)">−</button><b style="width:18px;text-align:center">${e.sets}</b><button class="sq" onclick="ps(${i},${j},1)">+</button><button class="ic r" onclick="pdel(${i},${j})">Sil</button></div><div class="flex items-center gap-2 sub" style="margin:0 0 8px">Hedef tekrar <input class="in" type="number" inputmode="numeric" style="width:60px;margin:0;padding:6px 8px;font-size:15px" value="${e.min}" onchange="tr(${i},${j},'min',this.value)"> – <input class="in" type="number" inputmode="numeric" style="width:60px;margin:0;padding:6px 8px;font-size:15px" value="${e.max}" onchange="tr(${i},${j},'max',this.value)"></div><select class="in" style="margin:0 0 12px;font-size:15px;padding:8px 10px" onchange="tm(${i},${j},this.value)"><option value="">Kas grubu seç</option>${Object.entries(MG).map(([g,a])=>`<optgroup label="${g}">${a.map(x=>`<option ${x==e.m?'selected':''}>${x}</option>`).join('')}</optgroup>`).join('')}</select>`).join('')+
- `<button class="link" onclick="padd(${i})">Hareket ekle</button><button class="link r" onclick="dday(${i})">Günü sil</button></div>`).join('')+
- `<button class="btn w" onclick="aday()">Gün ekle</button>
- <h1 class="lt" style="font-size:24px;margin-top:22px">Ayarlar ve Yedek</h1>
+let SO=0;
+const setAll=()=>`
+ <h2 class="big" style="margin:0 0 10px">Ayarlar ve Yedek</h2>
  <div class="card"><label class="sub">Ağırlık birimi</label><select class="in" onchange="db.settings.unit=this.value;sv()">${[['kg','kg'],['lb','lb'],['both','kg + lb']].map(([v,t])=>`<option value="${v}" ${db.settings.unit==v?'selected':''}>${t}</option>`).join('')}</select>
  <label class="sub">Haftalık antrenman hedefi</label><select class="in" onchange="db.settings.goal=+this.value;sv()">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}" ${db.settings.goal==n?'selected':''}>${n} gün</option>`).join('')}</select>
  <label class="sub">Varsayılan dinlenme süresi</label><select class="in" style="margin:0" onchange="db.settings.rest=+this.value;save()">${[60,90,120,180].map(n=>`<option value="${n}" ${db.settings.rest==n?'selected':''}>${n} sn</option>`).join('')}</select></div>
  <button class="btn w" onclick="exp()">Tam Yedeği İndir (JSON)</button>
- <label class="btn w" style="background:var(--c1);color:var(--b);text-align:center">Yedek Yükle<input type="file" accept=".json,application/json" hidden onchange="imp(this.files[0]);this.value=''"></label>${setHtml()}`}
+ <label class="btn w" style="background:var(--c1);color:var(--b);text-align:center">Yedek Yükle<input type="file" accept=".json,application/json" hidden onchange="imp(this.files[0]);this.value=''"></label>${setHtml()}<button class="link" onclick="closeSheet()">Kapat</button>`;
+const openSettings=()=>{sheet(setAll());SO=1};
+const editEx=(i,j)=>{const e=db.program[i].ex[j];
+ sheet(`<h2 class="big" style="margin:0 0 8px">Hareketi düzenle</h2><label class="sub">Hareket adı<input class="in" value="${esc(e.name)}" onchange="pn(${i},${j},this.value)"></label>
+ <div class="flex gap-2"><label class="sub grow">Set<input class="in" type="number" inputmode="numeric" value="${e.sets}" onchange="db.program[${i}].ex[${j}].sets=Math.max(1,parseInt(this.value)||1);sv()"></label><label class="sub grow">Min tekrar<input class="in" type="number" inputmode="numeric" value="${e.min}" onchange="tr(${i},${j},'min',this.value)"></label><label class="sub grow">Maks tekrar<input class="in" type="number" inputmode="numeric" value="${e.max}" onchange="tr(${i},${j},'max',this.value)"></label></div>
+ <label class="sub">Kas grubu<select class="in" onchange="tm(${i},${j},this.value)"><option value="">Seç</option>${Object.entries(MG).map(([g,a])=>`<optgroup label="${g}">${a.map(x=>`<option ${x==e.m?'selected':''}>${x}</option>`).join('')}</optgroup>`).join('')}</select></label>
+ <div class="flex gap-2"><label class="sub grow">Dinlenme (sn, boş = genel)<input class="in" type="number" inputmode="numeric" value="${e.rest||''}" onchange="pf(${i},${j},'rest',this.value)"></label><label class="sub grow">Süperset (A, B…)<input class="in" value="${esc(e.ss||'')}" onchange="pf(${i},${j},'ss',this.value)"></label></div>
+ <button class="btn w" onclick="closeSheet()">Tamam</button><button class="link r" onclick="closeSheet();pdel(${i},${j})">Hareketi sil</button>`)};
+function vProg(){return `<h1 class="lt">Programım</h1><p class="sub">Bir harekete dokunup düzenle, okla sırala.</p>`+db.program.map((p,i)=>`<div class="card"><input class="in big" value="${esc(p.name)}" onchange="db.program[${i}].name=this.value;save()">`+
+ p.ex.map((e,j)=>`<div class="flex items-center gap-2 row"><div class="grow" onclick="editEx(${i},${j})"><b>${esc(e.name)}</b>${e.ss?` <span class="pill">Süperset ${esc(e.ss)}</span>`:''}<div class="sub" style="margin:0;font-size:13px">${e.sets} set · ${e.min}–${e.max} tekrar${e.rest?' · '+e.rest+' sn':''}${e.m?' · '+e.m:''}</div></div><button class="ic" onclick="pmv(${i},${j},-1)">↑</button><button class="ic" onclick="pmv(${i},${j},1)">↓</button></div>`).join('')+
+ `<button class="link" onclick="padd(${i})">Hareket ekle</button><button class="link r" onclick="dday(${i})">Günü sil</button></div>`).join('')+`<button class="btn w" onclick="aday()">Gün ekle</button>`}
+function vProgOld(){return `<h1 class="lt">Programım</h1><p class="sub">Günleri ve hedef set sayılarını düzenle.</p>`+
+ db.program.map((p,i)=>`<div class="card"><input class="in big" value="${esc(p.name)}" onchange="db.program[${i}].name=this.value;save()">`+
+ p.ex.map((e,j)=>`<div class="flex items-center gap-2 row"><input class="in grow" style="margin:0;font-size:16px" value="${esc(e.name)}" onchange="pn(${i},${j},this.value)">
+ <button class="sq" onclick="ps(${i},${j},-1)">−</button><b style="width:18px;text-align:center">${e.sets}</b><button class="sq" onclick="ps(${i},${j},1)">+</button><button class="ic" onclick="pmv(${i},${j},-1)">↑</button><button class="ic" onclick="pmv(${i},${j},1)">↓</button><button class="ic r" onclick="pdel(${i},${j})">Sil</button></div><div class="flex items-center gap-2 sub" style="margin:0 0 8px">Hedef tekrar <input class="in" type="number" inputmode="numeric" style="width:60px;margin:0;padding:6px 8px;font-size:15px" value="${e.min}" onchange="tr(${i},${j},'min',this.value)"> – <input class="in" type="number" inputmode="numeric" style="width:60px;margin:0;padding:6px 8px;font-size:15px" value="${e.max}" onchange="tr(${i},${j},'max',this.value)"> <input class="in" type="number" inputmode="numeric" placeholder="dinlenme sn" style="width:84px;margin:0;padding:6px 8px;font-size:15px" value="${e.rest||''}" onchange="pf(${i},${j},'rest',this.value)"> <input class="in" placeholder="Süperset" style="width:76px;margin:0;padding:6px 8px;font-size:15px" value="${esc(e.ss||'')}" onchange="pf(${i},${j},'ss',this.value)"></div><select class="in" style="margin:0 0 12px;font-size:15px;padding:8px 10px" onchange="tm(${i},${j},this.value)"><option value="">Kas grubu seç</option>${Object.entries(MG).map(([g,a])=>`<optgroup label="${g}">${a.map(x=>`<option ${x==e.m?'selected':''}>${x}</option>`).join('')}</optgroup>`).join('')}</select>`).join('')+
+ `<button class="link" onclick="padd(${i})">Hareket ekle</button><button class="link r" onclick="dday(${i})">Günü sil</button></div>`).join('')+
+ `<button class="btn w" onclick="aday()">Gün ekle</button>`}
 function exp(){db.settings.lastExport=Date.now();save();const b=new Blob([JSON.stringify(db,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`fitness-yedek-${today()}.json`;a.click()}
 function imp(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!valid(d))throw 0;
  if(!confirm(`Yedek: ${d.logs.length} antrenman, ${d.program.length} gün. Mevcut veriler bununla değiştirilsin mi?`))return;
@@ -449,7 +494,7 @@ function libRender(){sheet(`<div class="sh"><h2 class="big" style="margin:0 0 8p
 function libPick(n){const x=libAll().find(y=>y.n==n);if(!x)return;closeSheet();LB.cb(x.n,x.m)}
 function libNew(){const n=LB.q.trim();sheet(`<div class="sh"><h2 class="big" style="margin:0 0 4px">${esc(n)}</h2><p class="sub">Hangi kası çalıştırıyor? Boş bırakabilirsin.</p><select id="lm" class="in"><option value="">Kas seç (isteğe bağlı)</option>${Object.entries(MG).map(([g,a])=>`<optgroup label="${g}">${a.map(x=>`<option>${x}</option>`).join('')}</optgroup>`).join('')}</select><button class="btn w" onclick="libMake()">Oluştur ve ekle</button><button class="link" onclick="libRender()">Geri</button></div>`)}
 function libMake(){const n=LB.q.trim(),m=$('#lm').value;if(!db.custom.some(c=>c.name==n))db.custom.push({name:n,m});save();closeSheet();LB.cb(n,m)}
-const addEx=(name,m)=>{const d=db.draft;if(!d)return;const h=last(name);d.ex.push({name,m:m||muscle(name)||'',fin:false,min:8,max:12,note:(h&&h.note)||'',sets:Array.from({length:Math.max(3,h?Math.min(5,h.sets.filter(s=>s.t=='Ç').length):3)},()=>({t:'Ç',w:'',r:'',rpe:0,done:false}))});opn(d.ex.length-1)};
+const addEx=(name,m)=>{const d=db.draft;if(!d)return;const h=last(name);d.ex.push({name,m:m||muscle(name)||'',rest:0,ss:'',fin:false,min:8,max:12,note:(h&&h.note)||'',sets:Array.from({length:Math.max(3,h?Math.min(5,h.sets.filter(s=>s.t!='I').length):3)},()=>({t:'Ç',w:'',r:'',rpe:0,done:false}))});opn(d.ex.length-1)};
 const barK=()=>db.settings.bar||(U()=='lb'?45/K:20),barD=()=>rd(cv(barK()));
 const gymSet=()=>{const o=U()=='lb'?[35,45]:[10,15,20],b=barD(),near=o.reduce((a,c)=>Math.abs(c-b)<Math.abs(a-b)?c:a);return `<div class="card"><b class="big">Halter ve plakalar</b><p class="sub" style="margin:2px 0 8px">Isınma seti ve plaka hesabı bu halter ağırlığını kullanır.</p><select class="in" style="margin:0" onchange="db.settings.bar=ik(+this.value);sv()">${o.map(n=>`<option value="${n}" ${near==n?'selected':''}>${n} ${un()} halter</option>`).join('')}</select></div>`};
 const WSt=i=>{const e=db.draft.ex[i],h=last(e.name),ws=e.sets.find(s=>s.t=='Ç'&&+s.w>0),g=h&&h.sets.find(s=>s.t=='Ç'&&s.w>0);return+(ws?ws.w:g?g.w:0)};
@@ -471,15 +516,15 @@ function plUpd(){const t=parseFloat($('#plw').value)||0,b=barD(),r=plCalc(t,b),e
  <p class="sub" style="margin-top:8px">Her tarafa ${rd(r.o.reduce((a,b)=>a+b,0))} ${un()}${r.rem>.001?` · <span class="r">${rd(r.rem*2)} ${un()} eksik kalıyor, eldeki plakalarla tam olmuyor</span>`:''}</p>`}
 /* ---------- Ortak SVG tanımları (ana ekrandaki mini figür ve özet ekranı paylaşır) ---------- */
 const gdefsStr=()=>[...new Set([...FR,...BK].map(x=>fa(x[0])))].map(a=>`<pattern id="fb${a}" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(${a})"><path d="M0 1H3" stroke="#000" stroke-opacity=".2" stroke-width=".45"/><path d="M0 1.7H3" stroke="#fff" stroke-opacity=".06" stroke-width=".3"/></pattern>`).join('')+
- `<linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1c21"/><stop offset="1" stop-color="#121317"/></linearGradient><linearGradient id="sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".24"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient><filter id="bl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.6"/></filter><filter id="bi"><feGaussianBlur stdDeviation="1.1"/></filter>`;
+ `<linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1c21"/><stop offset="1" stop-color="#121317"/></linearGradient><linearGradient id="sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".24"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient><filter id="bl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.6"/></filter><filter id="bi"><feGaussianBlur stdDeviation="1.1"/></filter><filter id="bg" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>`;
 /* ---------- Geçmiş antrenmanı düzenleme ---------- */
 let ED=null;
 const recalcPRs=()=>{const best={};[...db.logs].sort((a,b)=>a.ts-b.ts).forEach(l=>{l.prs=[];l.ex.forEach(e=>{const b=bestRM(e.sets),p=best[e.name]||0;if(p>0&&b>p)l.prs.push(e.name);if(b>p)best[e.name]=b})})};
 function editLog(id){ED=JSON.parse(JSON.stringify(byId(id)));edRender()}
 function edRender(){const t=$('#sb').scrollTop;sheet(`<div class="sh"><h2 class="big" style="margin:0 0 8px">Antrenmanı düzenle</h2><div class="flex gap-2"><input class="in grow" style="margin:0 0 8px" value="${esc(ED.name)}" oninput="ED.name=this.value"><input class="in" type="date" style="width:150px;margin:0 0 8px" value="${ED.date}" oninput="ED.date=this.value"></div>
- ${ED.ex.map((e,i)=>`<div class="card"><div class="flex justify-between items-center"><b>${esc(e.name)}</b><button class="ic r" onclick="edDelEx(${i})">Hareketi sil</button></div>${e.sets.map((x,j)=>`<div class="flex items-center gap-2 mt-2"><button class="tag ${x.t=='I'?'i':'c'}" onclick="edTg(${i},${j})">${x.t}</button><input class="in" style="margin:0;text-align:center" type="number" inputmode="decimal" step="0.5" value="${dv(x.w)}" placeholder="${un()}" oninput="ED.ex[${i}].sets[${j}].w=ik(this.value)||0"><input class="in" style="margin:0;text-align:center" type="number" inputmode="numeric" value="${x.r}" placeholder="tekrar" oninput="ED.ex[${i}].sets[${j}].r=+this.value||0"><button class="ic r" onclick="edDelSet(${i},${j})">Sil</button></div>`).join('')}<button class="link" onclick="edAddSet(${i})">Set ekle</button></div>`).join('')}
+ ${ED.ex.map((e,i)=>`<div class="card"><div class="flex justify-between items-center"><b>${esc(e.name)}</b><button class="ic r" onclick="edDelEx(${i})">Hareketi sil</button></div>${e.sets.map((x,j)=>`<div class="flex items-center gap-2 mt-2"><button class="tag ${x.t=='I'?'i':x.t=='D'?'d':'c'}" onclick="edTg(${i},${j})">${x.t}</button><input class="in" style="margin:0;text-align:center" type="number" inputmode="decimal" step="0.5" value="${dv(x.w)}" placeholder="${un()}" oninput="ED.ex[${i}].sets[${j}].w=ik(this.value)||0"><input class="in" style="margin:0;text-align:center" type="number" inputmode="numeric" value="${x.r}" placeholder="tekrar" oninput="ED.ex[${i}].sets[${j}].r=+this.value||0"><button class="ic r" onclick="edDelSet(${i},${j})">Sil</button></div>`).join('')}<button class="link" onclick="edAddSet(${i})">Set ekle</button></div>`).join('')}
  <button class="link" onclick="libSheet(edAddEx)">+ Hareket ekle</button><button class="btn w" onclick="edSave()">Kaydet</button><button class="link" onclick="detail(ED.id)">Vazgeç</button></div>`);$('#sb').scrollTop=t}
-const edTg=(i,j)=>{const x=ED.ex[i].sets[j];x.t=x.t=='Ç'?'I':'Ç';edRender()},edDelSet=(i,j)=>{ED.ex[i].sets.splice(j,1);edRender()},edDelEx=i=>{ED.ex.splice(i,1);edRender()},
+const edTg=(i,j)=>{const x=ED.ex[i].sets[j];x.t=({'Ç':'I','I':'D','D':'Ç'})[x.t]||'Ç';edRender()},edDelSet=(i,j)=>{ED.ex[i].sets.splice(j,1);edRender()},edDelEx=i=>{ED.ex.splice(i,1);edRender()},
  edAddSet=i=>{const a=ED.ex[i].sets.at(-1)||{w:0,r:0};ED.ex[i].sets.push({t:'Ç',w:a.w,r:a.r,rpe:0,n:'',at:0});edRender()},edAddEx=(n,m)=>{ED.ex.push({name:n,m:m||muscle(n)||'',note:'',sets:[{t:'Ç',w:0,r:0,rpe:0,n:'',at:0}]});edRender()};
 function edSave(){const l=byId(ED.id);if(!l)return;ED.ex.forEach(e=>e.sets=e.sets.filter(x=>+x.r>0));ED.ex=ED.ex.filter(e=>e.sets.length);if(!ED.ex.length)return alert('En az bir set olmalı.');if(!/^\d{4}-\d\d-\d\d$/.test(ED.date))return alert('Tarih geçersiz.');
  const o=new Date(l.ts||Date.now()),[y,m,d]=ED.date.split('-').map(Number);ED.ts=new Date(y,m-1,d,o.getHours(),o.getMinutes()).getTime();ED.vol=vol(ED.ex);ED.name=ED.name.trim()||l.name;
@@ -488,15 +533,15 @@ function edSave(){const l=byId(ED.id);if(!l)return;ED.ex.forEach(e=>e.sets=e.set
 const RH=g=>({'Göğüs':60,'Sırt':60,'Bacak':72,'Omuz':48,'Kol':48,'Karın':36}[g]||48);
 function recov(){const now=Date.now(),R={};ALLM.forEach(m=>R[m]={r:1,last:0});let left=ALLM.length;
  for(const l of[...db.logs].sort((a,b)=>b.ts-a.ts).slice(0,40)){const H=heat(l),mx=Math.max(1,...Object.values(H).map(h=>h.sc));for(const m in H){if(H[m].ps>0&&!R[m].last){const pc=H[m].sc/mx*100,rec=RH(parent(m))*(pc>=85?1.25:pc<30?.7:1),el=Math.max(0,(now-(l.ts||0))/36e5);R[m]={r:Math.min(1,el/rec),last:l.ts||1,el,rec,pc};left--}}if(left<=0)break}return R}
-const wkSets=()=>{const k=wkOf(today()),o={};db.logs.forEach(l=>{if(wkOf(l.date)!=k)return;l.ex.forEach(e=>{const n=e.sets.filter(x=>x.t=='Ç').length;if(!n)return;new Set(acts(e).p.map(parent)).forEach(g=>o[g]=(o[g]||0)+n)})});return o};
+const wkSets=()=>{const k=wkOf(today()),o={};db.logs.forEach(l=>{if(wkOf(l.date)!=k)return;l.ex.forEach(e=>{const n=e.sets.filter(x=>x.t!='I').length;if(!n)return;new Set(acts(e).p.map(parent)).forEach(g=>o[g]=(o[g]||0)+n);if(db.settings.incSec){const pg=new Set(acts(e).p.map(parent));new Set(acts(e).s.map(parent)).forEach(g=>{if(g&&!pg.has(g))o['~'+g]=(o['~'+g]||0)+n/2})}})});return o};
 function suggest(){const R=recov(),W=wkSets(),T=db.settings.mg;return{R,W,list:db.program.map(p=>{const ms=[...new Set(p.ex.flatMap(e=>acts(e).p))],rd=ms.length?ms.reduce((a,m)=>a+R[m].r,0)/ms.length:0,gs=[...new Set(ms.map(parent))],df=gs.length?gs.reduce((a,g)=>a+Math.max(0,1-(W[g]||0)/(T[g]||1)),0)/gs.length:0;return{p,rd,df,sc:rd*.7+df*.3}}).sort((a,b)=>b.sc-a.sc)}}
 function todayCard(){if(!db.program.length)return'';const S=suggest(),t=S.list[0],R=S.R,H={};ALLM.forEach(m=>H[m]={sc:Math.max(1,(1-R[m].r)*100),ps:0,ss:0});const tired=Object.keys(MG).filter(g=>MG[g].some(m=>R[m].r<.6));
- return `<div class="card"><div class="flex gap-4"><div class="mini">${figSvg(FR,H,100,'hf')}${figSvg(BK,H,100,'hb')}</div><div class="grow"><b class="big">Bugün ne çalışmalı?</b><div class="sub" style="margin:4px 0 8px;font-size:13px">Yeşil: dinlenmiş · Kırmızı: hâlâ yorgun</div>
- <div style="font-size:22px;font-weight:700">${esc(t.p.name)}</div><div class="sub" style="margin:2px 0 10px">Kasların %${Math.round(t.rd*100)}'i hazır${t.df>.3?'; haftalık hedefte geride kalan kaslar var':''}</div><button class="btn" onclick="startDay('${t.p.id}')">Başlat</button>
+ return `<div class="card"><div class="flex gap-4"><div class="mini">${bodyMap(H,100,0,RCF)}</div><div class="grow"><b class="big">Bugün ne çalışmalı?</b><div class="sub" style="margin:4px 0 8px;font-size:13px">Yeşil: dinlenmiş · Kırmızı: hâlâ yorgun</div>
+ <div style="font-size:22px;font-weight:700">${esc(t.p.name)}</div><div class="sub" style="margin:2px 0 10px">Kasların %${Math.round(t.rd*100)}'i hazır${t.df>.3?'; haftalık hedefte geride kalan kaslar var':''}</div><button class="btn" onclick="startDay('${t.p.id}')">Antrenmanı Başlat</button><button class="link" style="text-align:left" onclick="startFree()">Serbest / Boş Antrenman Başlat</button>
  ${S.list[1]?`<div class="sub" style="margin:10px 0 0;font-size:13px">Sonra: ${S.list.slice(1,3).map(x=>esc(x.p.name)+' (%'+Math.round(x.rd*100)+')').join(' · ')}</div>`:''}${tired.length?`<div class="sub" style="margin:4px 0 0;font-size:13px">Dinlenmesi gereken: ${tired.join(', ')}</div>`:''}</div></div></div>`}
 function goalCard(){const W=wkSets(),T=db.settings.mg,dow=(new Date().getDay()+6)%7,gs=Object.keys(MG),low=gs.filter(g=>dow>=3&&(W[g]||0)<T[g]*.5);
- return `<div class="card"><div class="flex justify-between items-center"><b class="big">Haftalık kas hedefi</b><span class="sub" style="margin:0;font-size:12px">ana set sayısı</span></div>${low.length?`<div class="sub" style="margin:4px 0 6px;color:#ff9f0a">Geride kalanlar: ${low.join(', ')}</div>`:''}
- ${gs.map(g=>{const n=W[g]||0,t=T[g]||1,p=Math.min(1,n/t);return `<div class="flex items-center gap-2" style="padding:5px 0"><span style="width:60px;font-size:15px">${g}</span><div class="bar"><i style="width:${p*100}%;background:${p>=1?'#30d158':dow>=3&&p<.5?'#ff9f0a':'#0a84ff'}"></i></div><span class="sub" style="margin:0;width:48px;text-align:right;font-size:13px">${n}/${t}</span></div>`}).join('')}</div>`}
+ return `<div class="card"><div class="flex justify-between items-center"><b class="big">Haftalık kas hedefi</b><button class="chip${db.settings.incSec?' on':''}" onclick="db.settings.incSec=!db.settings.incSec;sv()">Yardımcı kaslar dahil (%50)</button></div>${low.length?`<div class="sub" style="margin:4px 0 6px;color:#ff9f0a">Geride kalanlar: ${low.join(', ')}</div>`:''}
+ ${gs.map(g=>{const n=W[g]||0,sx=db.settings.incSec?(W['~'+g]||0):0,t=T[g]||1,p=Math.min(1,n/t),q=Math.min(1-p,sx/t);return `<div class="flex items-center gap-2" style="padding:5px 0"><span style="width:60px;font-size:15px">${g}</span><div class="bar"><i style="width:${p*100}%;background:${p>=1?'#30d158':dow>=3&&p<.5?'#ff9f0a':'#0a84ff'}"></i><i style="width:${q*100}%;background:#9ad0ff"></i></div><span class="sub" style="margin:0;width:48px;text-align:right;font-size:13px">${rd(n+sx)}/${t}</span></div>`}).join('')}</div>`}
 const bkCard=()=>{const le=db.settings.lastExport,dy=le?Math.floor((Date.now()-le)/864e5):999;if(!db.logs.length||dy<14)return'';return `<div class="card flex justify-between items-center gap-2"><div><b>Yedek zamanı</b><div class="sub" style="margin:0">${le?dy+' gündür':'Hiç'} dışa aktarma yapmadın. Otomatik yedekler bu cihazda kalır, bir kopyayı dışarı al.</div></div><button class="btn" onclick="exp()">İndir</button></div>`};
 const mgSet=()=>`<div class="card"><b class="big">Haftalık kas hedefi</b><p class="sub" style="margin:2px 0 8px">Her kas grubu için haftada kaç ana set hedeflediğini yaz.</p>${Object.keys(MG).map(g=>`<div class="flex items-center justify-between" style="padding:4px 0"><span>${g}</span><input class="in" type="number" inputmode="numeric" style="width:80px;margin:0;text-align:center" value="${db.settings.mg[g]}" onchange="db.settings.mg['${g}']=Math.max(1,+this.value||1);save()"></div>`).join('')}</div>`;
 /* ---------- Strong / Hevy CSV içe aktarma ---------- */
@@ -551,10 +596,22 @@ const setHtml=()=>{const le=db.settings.lastExport,dy=le?Math.floor((Date.now()-
  <div class="card"><b class="big">Uygulama</b><p class="sub" style="margin:2px 0 10px">Sürüm ${APP_VER}</p><button class="btn w" style="background:var(--c2);color:var(--b)" onclick="chkUpd()">Güncellemeleri denetle</button></div>`};
 /* ---------- Render, gezinme, başlık ---------- */
 let tab=0;const V=[vWork,vHist,vStats,vProg],T=['Antrenman','Geçmiş','İstatistikler','Programım'];
-function render(){const mn=$('#main');mn.className=an;an='';mn.innerHTML=V[tab]();document.querySelectorAll('#tb button').forEach((b,i)=>b.classList.toggle('on',i==tab));$('#nt').textContent=T[tab];if(tab==2)draw()}
+function render(){const mn=$('#main');mn.className=an;an='';mn.innerHTML=V[tab]();document.querySelectorAll('#tb button').forEach((b,i)=>b.classList.toggle('on',i==tab));$('#nt').textContent=T[tab];if(tab==2)draw();if(SO){const t=$('#sb').scrollTop;sheet(setAll());SO=1;$('#sb').scrollTop=t}}
 const go=i=>{tab=i;scrollTo(0,0);render()};
 addEventListener('scroll',()=>$('#nb').classList.toggle('on',scrollY>44),{passive:true});
 document.addEventListener('focusin',e=>{if(e.target.type=='number')setTimeout(()=>e.target.select&&e.target.select(),0)});
+/* klavye üstü hızlı bar (visualViewport ile konumlanır) */
+let KI=null;
+const kbPos=()=>{const k=$('#kb'),v=window.visualViewport;k.style.bottom=(v?Math.max(0,innerHeight-v.height-v.offsetTop):0)+'px'};
+if(window.visualViewport){visualViewport.addEventListener('resize',kbPos);visualViewport.addEventListener('scroll',kbPos)}
+const kbA=(f,n)=>{const r=KI&&KI.closest('.set');if(!r)return;const el=r.querySelector(`[data-f=${f}]`),v=Math.max(0,rd((parseFloat(el.value)||parseFloat(el.placeholder)||0)+n));el.value=v;el.dispatchEvent(new Event('input'))};
+const fillPv=r=>{const b=r.querySelector('.pv'),w=r.querySelector('[data-f=w]'),t=r.querySelector('[data-f=r]');if(!b.dataset.r)return;w.value=b.dataset.w;t.value=b.dataset.r;w.dispatchEvent(new Event('input'));t.dispatchEvent(new Event('input'))};
+const kbNext=()=>{const l=[...document.querySelectorAll('.ni')],k=l.indexOf(KI);if(l[k+1])l[k+1].focus()};
+const kbDone=()=>{const r=KI&&KI.closest('.set');if(!r)return;const[i,j]=r.dataset.k.split(',').map(Number);KI.blur();if(!S(i,j).done)done(i,j)};
+const kbHtml=()=>{const st=U()=='lb'?5:2.5;return `<button onclick="kbA('w',-${st})">−${st}</button><button onclick="kbA('w',${st})">+${st}</button><button onclick="kbA('r',-1)">−1 tk</button><button onclick="kbA('r',1)">+1 tk</button><button onclick="fillPv(KI.closest('.set'))">Önceki</button><button onclick="kbNext()">Sonraki →</button><button class="ok" onclick="kbDone()">Tamam ✓</button>`};
+document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('#kb'))e.preventDefault()});
+document.addEventListener('focusin',e=>{const t=e.target;if(t.classList&&t.classList.contains('ni')){KI=t;const k=$('#kb');k.innerHTML=kbHtml();k.classList.add('on');kbPos();setTimeout(()=>t.scrollIntoView({block:'center'}),250)}});
+document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!a||!a.classList.contains('ni')){$('#kb').classList.remove('on');KI=null}},150));
 /* sola kaydırarak set silme */
 let tx;document.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
 document.addEventListener('touchend',e=>{const s=e.target.closest&&e.target.closest('.set');if(s&&tx-e.changedTouches[0].clientX>90){const[i,j]=s.dataset.k.split(',');del(+i,+j)}},{passive:true});
