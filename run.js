@@ -239,6 +239,47 @@ test('serbest antrenman: boş taslak + kütüphane açılır, cmp() karşılaşt
   eq(await pg.evaluate(() => document.querySelectorAll('[id]').length - new Set([...document.querySelectorAll('[id]')].map(e => e.id)).size), 0, 'çakışan id var'); eq(pg.errors, []); await pg.ctx.close();
 });
 
+
+/* ---------------- UX cilası testleri ---------------- */
+test('••• menüsü: kartta yalnızca Geçmiş + •••, ikincil araçlar menüde ve çalışır', async () => {
+  const pg = await open(); await pg.evaluate(() => { startDay(db.program[0].id); opn(1); });
+  const t = await pg.locator('#x1').innerText(); ok(!/Isınma|Plaka|Süperset|Dinlenme/.test(t), 'kartta ikincil buton var: ' + t);
+  await pg.locator('#x1 .ib', { hasText: '•••' }).click(); await pg.waitForTimeout(400);
+  const m = await pg.locator('#sb').innerText();
+  for (const k of ['Isınma setleri ekle', 'Plaka hesaplayıcı', 'Hareket notu ekle', 'Dinlenme süresi', 'süperset bağla', 'Yukarı taşı', 'Aşağı taşı', 'Hareketi bu antrenmandan çıkar']) ok(m.includes(k), 'menüde yok: ' + k);
+  await pg.getByText('Eş hareketle süperset bağla').click(); await pg.waitForTimeout(300);
+  const ss = await pg.evaluate(() => [db.draft.ex[1].ss, db.draft.ex[2].ss]); ok(ss[0] && ss[0] == ss[1], 'süperset bağlanmadı: ' + ss);
+  const n1 = await pg.evaluate(() => db.draft.ex[1].name); await pg.locator('#x1 .ib', { hasText: '•••' }).click(); await pg.waitForTimeout(300); await pg.getByText('Yukarı taşı').click(); await pg.waitForTimeout(300);
+  eq(await pg.evaluate(() => db.draft.ex[0].name), n1, 'taşıma çalışmadı'); eq(pg.errors, []); await pg.ctx.close();
+});
+test('sabit üst çubuk: ad, süre, set sayacı ve Bitir butonu çalışır', async () => {
+  const pg = await open(); await pg.evaluate(() => startDay(db.program[0].id));
+  eq(await pg.locator('#ah').isVisible(), true, 'çubuk görünmüyor'); const t0 = await pg.locator('#ah').innerText(); ok(/Push/.test(t0) && /0\/\d+ set/.test(t0), t0);
+  await pg.evaluate(() => { opn(0); const s = db.draft.ex[0].sets[0]; s.w = 60; s.r = 10; done(0, 0); }); await pg.waitForTimeout(300);
+  ok(/1\/\d+ set/.test(await pg.locator('#ahc').innerText()), 'sayaç güncellenmedi');
+  await pg.locator('#ah button', { hasText: 'Bitir' }).click(); await pg.waitForTimeout(500);
+  eq(await pg.evaluate(() => db.logs.length), 1); eq(await pg.evaluate(() => document.body.classList.contains('act')), false, 'çubuk kapanmadı'); eq(pg.errors, []); await pg.ctx.close();
+});
+test('sıfır yazıyla tek tık: ✓ boş kutuları öncekiyle doldurur, yeni set hayaletle gelir', async () => {
+  const pg = await open(); await pg.evaluate(() => { startDay(db.program[0].id); opn(0); const s = db.draft.ex[0].sets[0]; s.w = 60; s.r = 10; done(0, 0); });
+  await pg.locator('.set[data-k="0,1"] .ck').click(); await pg.waitForTimeout(200);
+  eq(await pg.evaluate(() => { const s = db.draft.ex[0].sets[1]; return [s.done, +s.w, +s.r]; }), [true, 60, 10], 'tek tık doldurmadı');
+  await pg.evaluate(() => addSet(0)); const n = await pg.evaluate(() => db.draft.ex[0].sets.length - 1);
+  eq((await pg.locator(`.set[data-k="0,${n}"] .pv`).innerText()).trim(), '60×10', 'hayalet gelmedi');
+  await pg.locator(`.set[data-k="0,${n}"] .ck`).click(); await pg.waitForTimeout(200); eq(await pg.evaluate(n => db.draft.ex[0].sets[n].done, n), true);
+  ok((await pg.locator('.set[data-k="0,0"] .stp').isVisible()) === false, 'eski setin RPE şeridi açık kaldı'); eq(pg.errors, []); await pg.ctx.close();
+});
+test('sarsıntısız güncelleme: ✓ ve klavye barı kartı yeniden çizmez, kaydırma ve odak korunur', async () => {
+  const pg = await open(); await pg.evaluate(() => { startDay(db.program[0].id); opn(0); const s = db.draft.ex[0].sets[0]; s.w = 60; s.r = 10; }); await pg.waitForTimeout(900);
+  const y0 = await pg.evaluate(() => { document.querySelector('#x0').__m = 1; scrollTo(0, 150); return scrollY; }); await pg.waitForTimeout(200);
+  await pg.locator('.set[data-k="0,0"] .ck').click(); await pg.waitForTimeout(250);
+  const r = await pg.evaluate(() => ({ m: document.querySelector('#x0').__m, an: getComputedStyle(document.querySelector('#x0')).animationName, y: scrollY }));
+  eq(r.m, 1, 'kart yeniden oluşturuldu'); eq(r.an, 'none', 'kart animasyonu tekrar oynadı'); ok(Math.abs(r.y - y0) < 2, 'kaydırma zıpladı: ' + y0 + ' → ' + r.y);
+  await pg.locator('.set[data-k="0,1"] [data-f=w]').focus(); await pg.waitForTimeout(300); eq(await pg.evaluate(() => document.body.classList.contains('kbo')), true, 'klavye modu yok');
+  await pg.locator('#kb button').nth(1).click(); await pg.waitForTimeout(150);
+  eq(await pg.evaluate(() => { const a = document.activeElement; return [a.dataset.f, a.value]; }), ['w', '62.5'], 'odak kayboldu veya değer artmadı (hayalet 60 + 2.5)'); eq(pg.errors, []); await pg.ctx.close();
+});
+
 /* ---------------- çalıştırıcı ---------------- */
 (async () => {
   await new Promise(r => server.listen(0, r)); base = 'http://localhost:' + server.address().port;
