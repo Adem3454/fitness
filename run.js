@@ -34,10 +34,10 @@ const workout = (pg, day = 0, w = 60, r = 10) => pg.evaluate(([day, w, r]) => {
 }, [day, w, r]);
 
 /* ---------------- testler ---------------- */
-test('açılış: Tailwind yok, konsol hatası yok, 4 sekme ve program günleri görünür', async () => {
+test('açılış: Tailwind yok, konsol hatası yok, 5 sekme ve Başla kartları görünür', async () => {
   const pg = await open();
   eq(await pg.locator('script[src*=tailwind]').count(), 0, 'Tailwind hâlâ yükleniyor');
-  eq(await pg.locator('#tb button').count(), 4);
+  eq(await pg.locator('#tb button').count(), 5);
   ok(await pg.locator('#main .card').count() >= 3, 'program günleri yok');
   eq(pg.errors, []); await pg.ctx.close();
 });
@@ -130,9 +130,9 @@ test('geçmiş düzenleme: set ağırlığı değişince hacim ve tarih güncell
 });
 test('bugün ne çalışmalı: bacak antrenmanından sonra öneri bacak olmaz; haftalık hedef sayılır', async () => {
   const pg = await open(); await workout(pg, 2); await pg.evaluate(() => { closeSheet(); go(0); }); await pg.waitForTimeout(500);
-  const t = await pg.evaluate(() => ({ top: suggest().list[0].p.name, bacak: wkSets()['Bacak'], mini: document.querySelectorAll('.mini svg').length + document.querySelectorAll('.mini img[src="body-base.webp"]').length }));
-  ok(t.top !== 'Legs', 'yorgun bacak önerildi: ' + t.top); ok(t.bacak > 0, 'bacak seti sayılmadı'); eq(t.mini, 2, 'mini figür: 1 svg maske + 1 taban görsel');
-  const txt = await pg.locator('#main').innerText(); ok(/Bugün ne çalışmalı/.test(txt), 'öneri kartı yok'); await pg.evaluate(() => go(2)); await pg.waitForTimeout(300); const t2 = await pg.locator('#main').innerText(); ok(/Haftalık kas hedefi/.test(t2), 'kas hedefi İstatistikler sekmesinde yok'); eq(pg.errors, []); await pg.ctx.close();
+  const t = await pg.evaluate(() => ({ top: suggest().list[0].p.name, bacak: wkSets()['Bacak'], mini: document.querySelectorAll('.hero .fg svg').length + document.querySelectorAll('.hero .fg img[src="body-base.webp"]').length }));
+  ok(t.top !== 'Legs', 'yorgun bacak önerildi: ' + t.top); ok(t.bacak > 0, 'bacak seti sayılmadı'); eq(t.mini, 2, 'hero figür: 1 svg maske + 1 taban görsel');
+  const txt = await pg.locator('#main').innerText(); ok(/Bugün Sıradaki/.test(txt), 'öneri kartı yok'); await pg.evaluate(() => go(3)); await pg.waitForTimeout(300); const t2 = await pg.locator('#main').innerText(); ok(/Haftalık kas hedefi/.test(t2), 'kas hedefi İstatistikler sekmesinde yok'); eq(pg.errors, []); await pg.ctx.close();
 });
 test('Strong CSV içe aktarma: ısınma seti, lb→kg, tekrar eklemeyi engelleme', async () => {
   const pg = await open();
@@ -204,7 +204,7 @@ test('süperset: ilk harekette dinlenme başlamaz ve eş harekete geçilir, tur 
   eq(pg.errors, []); await pg.ctx.close();
 });
 test('Programım: hareket sıralama (↑ / ↓) çalışır ve kaydedilir', async () => {
-  const pg = await open(); await pg.evaluate(() => go(3));
+  const pg = await open(); await pg.evaluate(() => go(4));
   const n0 = await pg.evaluate(() => db.program[0].ex.map(e => e.name));
   await pg.getByText('↓', { exact: true }).first().click();
   eq(await pg.evaluate(() => db.program[0].ex.slice(0, 2).map(e => e.name)), [n0[1], n0[0]], '↓ çalışmadı');
@@ -222,7 +222,7 @@ test('yardımcı kas %50: anahtar açılınca çift sayım olmadan yardımcı gr
   const pg = await open();
   await pg.evaluate(() => { db.logs.push({ id: 't1', ts: Date.now(), date: today(), dayId: '', name: 'T', dur: 1, vol: 0, prs: [], ex: [{ name: 'Bench Press', m: 'Orta Göğüs', note: '', sets: [1, 2, 3].map(() => ({ t: 'Ç', w: 60, r: 10, rpe: 0, n: '', at: 0 })) }] }); save(); });
   const off = await pg.evaluate(() => ({ ...wkSets() })); eq(off, { 'Göğüs': 3 }, 'kapalıyken yalnızca ana grup');
-  await pg.evaluate(() => go(2)); await pg.getByText('Yardımcı kaslar dahil (%50)').click(); await pg.waitForTimeout(200);
+  await pg.evaluate(() => go(3)); await pg.getByText('Yardımcı kaslar dahil (%50)').click(); await pg.waitForTimeout(200);
   const on = await pg.evaluate(() => ({ inc: db.settings.incSec, ...wkSets() }));
   eq(on.inc, true); eq(on['Göğüs'], 3); eq(on['~Omuz'], 1.5, 'Omuz +0.5/set'); eq(on['~Kol'], 1.5, 'Kol +0.5/set'); eq(on['~Göğüs'], undefined, 'Göğüs çift sayıldı'); eq(pg.errors, []); await pg.ctx.close();
 });
@@ -232,7 +232,7 @@ test('serbest antrenman: boş taslak + kütüphane açılır, cmp() karşılaşt
   eq(await pg.evaluate(() => ({ id: db.draft.dayId, n: db.draft.name, c: db.draft.ex.length })), { id: '', n: 'Serbest Antrenman', c: 0 });
   const c = await pg.evaluate(() => { closeSheet(); db.draft = null; const mk = i => ({ id: 'f' + i, ts: Date.now() + i, date: today(), dayId: '', name: 'Serbest Antrenman', dur: 1, vol: 100, prs: [], ex: [{ name: 'Squat', m: '', note: '', sets: [{ t: 'Ç', w: 50, r: 5, rpe: 0, n: '', at: 0 }] }] }); db.logs.push(mk(1), mk(2)); return cmp(db.logs.at(-1)); });
   eq(c, null, 'serbest antrenmanlar karşılaştırıldı');
-  await pg.evaluate(() => { db.body = [{ d: '2024-01-01', kg: 80, bel: 80, gogus: 100 }, { d: '2024-01-08', kg: 81, bel: 81, gogus: 101 }]; save(); sgm = 'body'; go(2); });
+  await pg.evaluate(() => { db.body = [{ d: '2024-01-01', kg: 80, bel: 80, gogus: 100 }, { d: '2024-01-08', kg: 81, bel: 81, gogus: 101 }]; save(); sgm = 'body'; go(3); });
   eq(await pg.locator('#bodyChart').count(), 1); eq(await pg.locator('canvas#bm').count(), 0);
   await workout(pg, 0); await pg.waitForSelector('#bm svg');
   eq(await pg.evaluate(() => document.querySelectorAll('#bm').length), 1, '#bm çakışıyor');
@@ -278,6 +278,39 @@ test('sarsıntısız güncelleme: ✓ ve klavye barı kartı yeniden çizmez, ka
   await pg.locator('.set[data-k="0,1"] [data-f=w]').focus(); await pg.waitForTimeout(300); eq(await pg.evaluate(() => document.body.classList.contains('kbo')), true, 'klavye modu yok');
   await pg.locator('#kb button').nth(1).click(); await pg.waitForTimeout(150);
   eq(await pg.evaluate(() => { const a = document.activeElement; return [a.dataset.f, a.value]; }), ['w', '62.5'], 'odak kayboldu veya değer artmadı (hayalet 60 + 2.5)'); eq(pg.errors, []); await pg.ctx.close();
+});
+
+
+/* ---------------- Faz 2: tasarım sistemi + Başla ---------------- */
+test('Başla: haftalık şerit gerçek kayıtlardan beslenir (Pzt–Paz, bugün işaretli, antrenman günü noktalı)', async () => {
+  const pg = await open();
+  const r0 = await pg.evaluate(() => [...document.querySelectorAll('.wk .wd')].map(e => e.dataset.d + (e.classList.contains('dn') ? ':dn' : '')));
+  eq(r0.length, 7); ok(r0.every(x => !x.endsWith(':dn')), 'kayıt yokken nokta olmamalı');
+  eq(await pg.evaluate(() => [...document.querySelectorAll('.wk .wd span')].map(e => e.textContent)), ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz']);
+  eq(await pg.evaluate(() => document.querySelector('.wk .wd.now').dataset.d), await pg.evaluate(() => today()), 'bugün işaretli değil');
+  await workout(pg, 0); await pg.evaluate(() => { closeSheet(); go(0); }); await pg.waitForTimeout(300);
+  eq(await pg.evaluate(() => document.querySelector('.wk .wd.dn').dataset.d), await pg.evaluate(() => today()), 'antrenman günü işaretlenmedi');
+  const sets = await pg.evaluate(() => +document.querySelector('.gl2 .gs b').textContent), want = await pg.evaluate(() => db.logs[0].ex.reduce((a, e) => a + e.sets.filter(s => s.t != 'I').length, 0));
+  eq(sets, want, 'Toplam Set gerçek kayıtla uyuşmuyor'); eq(pg.errors, []); await pg.ctx.close();
+});
+test('Başla: bugünkü öneri kartı + diğer günler (fotoğrafsız çizgi ikon) + serbest antrenman', async () => {
+  const pg = await open();
+  eq(await pg.locator('.hero').count(), 1); eq(await pg.locator('.dr').count(), 2, 'diğer iki gün satırı');
+  eq(await pg.locator('.dr img').count(), 0, 'satırlarda fotoğraf olmamalı'); eq(await pg.locator('.dr .di svg').count(), 2);
+  const id = (await pg.locator('.dr').first().getAttribute('onclick')).match(/'(.+)'/)[1];
+  await pg.locator('.dr').first().click(); await pg.waitForTimeout(200);
+  eq(await pg.evaluate(() => db.draft && db.draft.dayId), id, 'kısayol doğru günü başlatmadı'); eq(pg.errors, []); await pg.ctx.close();
+});
+test('480px kabuk: masaüstü genişliğinde sabit katmanlar kabuğa hizalı, yatay taşma yok', async () => {
+  const pg = await open(); await pg.setViewportSize({ width: 1200, height: 800 }); await pg.waitForTimeout(200);
+  const r = await pg.evaluate(() => { const b = e => document.querySelector(e).getBoundingClientRect(); return { tb: [b('#tb').left, b('#tb').width], main: b('#main').width, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth } });
+  eq(r.tb[1], 480); eq(r.tb[0], 360); ok(r.main <= 480, 'ana alan 480px üstü'); ok(r.sw <= r.cw, 'yatay taşma var');
+  await pg.setViewportSize({ width: 390, height: 844 }); await pg.waitForTimeout(200);
+  eq(await pg.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true, '390px yatay taşma'); eq(pg.errors, []); await pg.ctx.close();
+});
+test('Vücut sekmesi: toparlanma haritası çizilir, sekme geçişi hatasız', async () => {
+  const pg = await open(); await pg.evaluate(() => go(1)); await pg.waitForSelector('.vb .bm svg');
+  ok(await pg.locator('.vb [data-m]').count() > 30, 'kas parçaları yok'); eq(pg.errors, []); await pg.ctx.close();
 });
 
 /* ---------------- çalıştırıcı ---------------- */

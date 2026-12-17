@@ -1,8 +1,8 @@
-/* Antrenman Takip: service worker
+/* FitNet: service worker
    - HTML için önce ağ (her zaman güncel), ağ yoksa önbellek
    - diğer dosyalar için önbellek + arkaplanda yenile
    - yeni sürüm kendiliğinden devreye girmez; uygulama "Yenile" bildirimi gösterir */
-const CACHE = 'fit-v15';
+const CACHE = 'fit-v16';
 const CORE = ['./', './index.html', './manifest.json', './body-base.webp'];
 const CDN = [
   'https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js',
