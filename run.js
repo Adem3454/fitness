@@ -132,7 +132,7 @@ test('bugün ne çalışmalı: bacak antrenmanından sonra öneri bacak olmaz; h
   const pg = await open(); await workout(pg, 2); await pg.evaluate(() => { closeSheet(); go(0); }); await pg.waitForTimeout(500);
   const t = await pg.evaluate(() => ({ top: suggest().list[0].p.name, bacak: wkSets()['Bacak'], mini: document.querySelectorAll('.hero .fg svg').length + document.querySelectorAll('.hero .fg img[src="body-base.webp"]').length }));
   ok(t.top !== 'Legs', 'yorgun bacak önerildi: ' + t.top); ok(t.bacak > 0, 'bacak seti sayılmadı'); eq(t.mini, 2, 'hero figür: 1 svg maske + 1 taban görsel');
-  const txt = await pg.locator('#main').innerText(); ok(/Bugün Sıradaki/.test(txt), 'öneri kartı yok'); await pg.evaluate(() => go(3)); await pg.waitForTimeout(300); const t2 = await pg.locator('#main').innerText(); ok(/Haftalık kas hedefi/.test(t2), 'kas hedefi İstatistikler sekmesinde yok'); eq(pg.errors, []); await pg.ctx.close();
+  const txt = await pg.locator('#main').innerText(); ok(/Bugün Sıradaki/.test(txt), 'öneri kartı yok'); await pg.evaluate(() => { sgm = 'mus'; go(3); }); await pg.waitForTimeout(300); const t2 = await pg.locator('#main').innerText(); ok(/Haftalık Kas Setleri/.test(t2), 'kas hedefi Gelişim > Kas Hedefleri segmentinde yok'); eq(pg.errors, []); await pg.ctx.close();
 });
 test('Strong CSV içe aktarma: ısınma seti, lb→kg, tekrar eklemeyi engelleme', async () => {
   const pg = await open();
@@ -222,7 +222,7 @@ test('yardımcı kas %50: anahtar açılınca çift sayım olmadan yardımcı gr
   const pg = await open();
   await pg.evaluate(() => { db.logs.push({ id: 't1', ts: Date.now(), date: today(), dayId: '', name: 'T', dur: 1, vol: 0, prs: [], ex: [{ name: 'Bench Press', m: 'Orta Göğüs', note: '', sets: [1, 2, 3].map(() => ({ t: 'Ç', w: 60, r: 10, rpe: 0, n: '', at: 0 })) }] }); save(); });
   const off = await pg.evaluate(() => ({ ...wkSets() })); eq(off, { 'Göğüs': 3 }, 'kapalıyken yalnızca ana grup');
-  await pg.evaluate(() => go(3)); await pg.getByText('Yardımcı kaslar dahil (%50)').click(); await pg.waitForTimeout(200);
+  await pg.evaluate(() => { sgm = 'mus'; go(3); }); await pg.getByText('Yardımcı %50').click(); await pg.waitForTimeout(200);
   const on = await pg.evaluate(() => ({ inc: db.settings.incSec, ...wkSets() }));
   eq(on.inc, true); eq(on['Göğüs'], 3); eq(on['~Omuz'], 1.5, 'Omuz +0.5/set'); eq(on['~Kol'], 1.5, 'Kol +0.5/set'); eq(on['~Göğüs'], undefined, 'Göğüs çift sayıldı'); eq(pg.errors, []); await pg.ctx.close();
 });
@@ -243,13 +243,13 @@ test('serbest antrenman: boş taslak + kütüphane açılır, cmp() karşılaşt
 /* ---------------- UX cilası testleri ---------------- */
 test('••• menüsü: kartta yalnızca Geçmiş + •••, ikincil araçlar menüde ve çalışır', async () => {
   const pg = await open(); await pg.evaluate(() => { startDay(db.program[0].id); opn(1); });
-  const t = await pg.locator('#x1').innerText(); ok(!/Isınma|Plaka|Süperset|Dinlenme/.test(t), 'kartta ikincil buton var: ' + t);
+  const t = await pg.locator('#x1').innerText(); ok(!/Plaka|Süperset|Isınma Setleri|Dinlenme Süresi/.test(t), 'kartta ikincil buton var: ' + t);
   await pg.locator('#x1 .ib', { hasText: '•••' }).click(); await pg.waitForTimeout(400);
   const m = await pg.locator('#sb').innerText();
-  for (const k of ['Isınma setleri ekle', 'Plaka hesaplayıcı', 'Hareket notu ekle', 'Dinlenme süresi', 'süperset bağla', 'Yukarı taşı', 'Aşağı taşı', 'Hareketi bu antrenmandan çıkar']) ok(m.includes(k), 'menüde yok: ' + k);
-  await pg.getByText('Eş hareketle süperset bağla').click(); await pg.waitForTimeout(300);
+  for (const k of ['Bench Press Seçenekleri'.replace('Bench Press', await pg.evaluate(() => db.draft.ex[1].name)), 'Hızlı Geçmiş', 'Isınma Setleri Ekle', 'Plaka Hesaplayıcı', 'Hareket Notu', 'Hareket Dinlenme Süresi', 'Süperset Bağla', 'Yukarı Taşı', 'Aşağı Taşı', 'Hareketi Çıkar']) ok(m.includes(k), 'menüde yok: ' + k);
+  await pg.getByText('Süperset Bağla').click(); await pg.waitForTimeout(300);
   const ss = await pg.evaluate(() => [db.draft.ex[1].ss, db.draft.ex[2].ss]); ok(ss[0] && ss[0] == ss[1], 'süperset bağlanmadı: ' + ss);
-  const n1 = await pg.evaluate(() => db.draft.ex[1].name); await pg.locator('#x1 .ib', { hasText: '•••' }).click(); await pg.waitForTimeout(300); await pg.getByText('Yukarı taşı').click(); await pg.waitForTimeout(300);
+  const n1 = await pg.evaluate(() => db.draft.ex[1].name); await pg.locator('#x1 .ib', { hasText: '•••' }).click(); await pg.waitForTimeout(300); await pg.getByText('Yukarı Taşı').click(); await pg.waitForTimeout(300);
   eq(await pg.evaluate(() => db.draft.ex[0].name), n1, 'taşıma çalışmadı'); eq(pg.errors, []); await pg.ctx.close();
 });
 test('sabit üst çubuk: ad, süre, set sayacı ve Bitir butonu çalışır', async () => {
@@ -311,6 +311,166 @@ test('480px kabuk: masaüstü genişliğinde sabit katmanlar kabuğa hizalı, ya
 test('Vücut sekmesi: toparlanma haritası çizilir, sekme geçişi hatasız', async () => {
   const pg = await open(); await pg.evaluate(() => go(1)); await pg.waitForSelector('.vb .bm svg');
   ok(await pg.locator('.vb [data-m]').count() > 30, 'kas parçaları yok'); eq(pg.errors, []); await pg.ctx.close();
+});
+
+
+/* ---------------- Faz 3: Vücut sekmesi ---------------- */
+test('Vücut: 3 mod, seçim kartı gerçek veriden gelir, seçim figürü yeniden çizmez', async () => {
+  const pg = await open(); await workout(pg, 0); await pg.evaluate(() => { closeSheet(); go(1); }); await pg.waitForSelector('#vbm svg');
+  eq(await pg.locator('.vb .seg button').allInnerTexts(), ['Toparlanma', 'Bu Hafta', 'Son Antrenman']);
+  const n0 = await pg.evaluate(() => document.querySelectorAll('#vbm [data-m]').length); ok(n0 > 30, 'kas parçaları yok');
+  await pg.evaluate(() => { document.querySelector('#vbm .fg').__m = 1; document.body.style.minHeight = '2200px'; scrollTo(0, 40); });
+  await pg.evaluate(() => document.querySelector('#vbm [data-m="Orta Göğüs"] path').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await pg.waitForTimeout(150); /* kaydırmayı Playwright değil uygulama bozar mı diye: sentetik tık */
+  const r = await pg.evaluate(() => ({ m: document.querySelector('#vbm .fg').__m, sel: vbs, on: document.querySelectorAll('#vbm .mz.on').length > 0, hs: document.querySelector('#vbm').classList.contains('hs'), t: document.querySelector('#vbi').innerText, wk: wkSets()['Göğüs'], y: scrollY }));
+  eq(r.m, 1, 'figür yeniden oluşturuldu'); eq(r.sel, 'Orta Göğüs'); ok(r.on && r.hs, 'seçim vurgusu yok'); ok(/Hazırlık/.test(r.t) && /Bu Hafta Seti/.test(r.t) && /Son Çalışma/.test(r.t), r.t); ok(Math.abs(r.y - 40) < 2, 'kaydırma zıpladı');
+  const setN = await pg.evaluate(() => { const l = db.logs[0]; return l.ex.filter(e => acts(e).p.includes('Orta Göğüs')).reduce((a, e) => a + e.sets.filter(s => s.t != 'I').length, 0) });
+  ok(new RegExp('\\b' + setN + '\\b').test(r.t), 'haftalık set kayıtla uyuşmuyor: ' + setN + ' / ' + r.t);
+  await pg.getByText('Bu Hafta', { exact: true }).click(); await pg.waitForTimeout(150);
+  eq(await pg.evaluate(() => [vbm, vbs, document.querySelector('#vbm .fg').__m]), ['wk', 'Orta Göğüs', undefined], 'mod değişimi seçimi korumalı, figür yenilenmeli');
+  eq(await pg.evaluate(() => document.querySelectorAll('#vbm .mz.on').length > 0), true, 'seçim mod değişince kayboldu');
+  await pg.getByText('Son Antrenman', { exact: true }).click(); await pg.waitForTimeout(100); eq(await pg.evaluate(() => vbm), 'last');
+  await pg.locator('#vbm [data-m="Orta Göğüs"] path').first().click({ force: true }); eq(await pg.evaluate(() => vbs), '', 'aynı kasa tekrar dokunmak seçimi kaldırmalı');
+  eq(await pg.evaluate(() => document.querySelectorAll('[id]').length - new Set([...document.querySelectorAll('[id]')].map(e => e.id)).size), 0, 'çakışan id'); eq(pg.errors, []); await pg.ctx.close();
+});
+test('Vücut: Hareket Geçmişi paneli kası çalıştıran hareketleri listeler; kayıt yoksa hazırlık %100', async () => {
+  const pg = await open(); await pg.evaluate(() => go(1)); await pg.waitForSelector('#vbm svg');
+  await pg.locator('#vbm [data-m="Lat"] path').first().click({ force: true }); ok(/%100/.test(await pg.locator('#vbi').innerText()), 'kayıt yokken %100 olmalı');
+  await workout(pg, 1); await pg.evaluate(() => { closeSheet(); go(1); vbSel('Lat'); }); await pg.locator('.vbh').click(); await pg.waitForTimeout(300);
+  const t = await pg.locator('#sb').innerText(); ok(/Lat Pulldown/.test(t) && /Ana/.test(t), 'hareket geçmişi eksik: ' + t);
+  const rec = await pg.evaluate(() => recov()['Lat'].r); ok(rec < 1, 'antrenmandan sonra toparlanma <1 olmalı'); eq(pg.errors, []); await pg.ctx.close();
+});
+
+
+/* ---------------- Faz 4: Aktif antrenman ---------------- */
+test('aktif antrenman: alt çubuk gizli, sayaç SS:DD:SS, ilerleme çubuğu, ✕ ve Bitir var', async () => {
+  const pg = await open(); eq(await pg.locator('#tb').isVisible(), true);
+  await pg.evaluate(() => startDay(db.program[0].id)); await pg.waitForTimeout(400);
+  eq(await pg.locator('#tb').isVisible(), false, 'alt çubuk gizlenmedi');
+  ok(/^\d\d:\d\d:\d\d$/.test((await pg.locator('#el').innerText()).trim()), 'sayaç biçimi: ' + await pg.locator('#el').innerText());
+  eq(await pg.locator('#ah .xb').count(), 1); eq(await pg.locator('#ah .pb #ahp').count(), 1);
+  await workout(pg, 0).catch(() => {}); await pg.waitForTimeout(300);
+  await pg.evaluate(() => closeSheet()); eq(await pg.locator('#tb').isVisible(), true, 'antrenman bitince alt çubuk dönmedi'); eq(pg.errors, []); await pg.ctx.close();
+});
+test('etkin set odak kartı: yazılabilir kg/tekrar kutuları, ± yerinde günceller, odak ve kaydırma korunur', async () => {
+  const pg = await open(); await pg.evaluate(() => { startDay(db.program[0].id); opn(0); }); await pg.waitForTimeout(900);
+  eq(await pg.locator('.set.act').count(), 1, 'tek etkin set olmalı'); eq(await pg.locator('.set.act').getAttribute('data-k'), '0,0');
+  const fs = await pg.evaluate(() => [...document.querySelectorAll('.set.act input.ni')].map(e => parseFloat(getComputedStyle(e).fontSize))); ok(fs.length == 2 && fs.every(x => x >= 16), 'kutu yazı boyutu <16px: ' + fs);
+  eq(await pg.locator('.set.act .tseg button').allInnerTexts(), ['Çalışma', 'Isınma', 'Drop Set']);
+  await pg.evaluate(() => { document.querySelector('#x0').__m = 1; document.body.style.minHeight = '2400px'; scrollTo(0, 120); });
+  await pg.locator('.set.act [data-f=w]').focus(); await pg.keyboard.type('72.5'); await pg.locator('.set.act [data-f=r]').focus(); await pg.keyboard.type('9');
+  eq(await pg.evaluate(() => [db.draft.ex[0].sets[0].w, db.draft.ex[0].sets[0].r]), [72.5, '9'], 'yazılan değer modele işlenmedi');
+  await pg.locator('.set.act [data-f=w]').focus();
+  await pg.locator('.set.act .stn >> nth=0').locator('button').nth(1).dispatchEvent('click'); await pg.waitForTimeout(100);
+  eq(await pg.evaluate(() => [db.draft.ex[0].sets[0].w, document.querySelector('.set.act [data-f=w]').value, document.activeElement.dataset.f]), [75, '75', 'w'], '+ kutuyu güncellemedi veya odak kayboldu');
+  await pg.locator('.set.act .stn >> nth=1').locator('button').first().dispatchEvent('click'); eq(await pg.evaluate(() => db.draft.ex[0].sets[0].r), 8, 'tekrar − çalışmadı');
+  await pg.locator('.set.act .stp .chip').nth(0).dispatchEvent('click'); eq(await pg.evaluate(() => db.draft.ex[0].sets[0].rpe), 1); ok(await pg.locator('.set.act .stp .chip').nth(0).evaluate(e => e.classList.contains('on')), 'RPE vurgusu yok');
+  await pg.locator('.set.act .tseg button').nth(2).dispatchEvent('click'); eq(await pg.evaluate(() => db.draft.ex[0].sets[0].t), 'D');
+  const r = await pg.evaluate(() => ({ m: document.querySelector('#x0').__m, y: scrollY })); eq(r.m, 1, 'kart yeniden çizildi'); ok(Math.abs(r.y - 120) < 2, 'kaydırma zıpladı: ' + r.y); eq(pg.errors, []); await pg.ctx.close();
+});
+test('Seti Tamamla: etkin set sıradakine geçer, biten satır kompakt, dokununca düzenlenir (Güncelle)', async () => {
+  const pg = await open(); await pg.evaluate(() => { startDay(db.program[0].id); opn(0); const s = db.draft.ex[0].sets[0]; s.w = 60; s.r = 10; });
+  await pg.locator('.set.act .ck').click(); await pg.waitForTimeout(200);
+  eq(await pg.locator('.set.act').getAttribute('data-k'), '0,1', 'etkin set ilerlemedi'); ok(await pg.locator('.set[data-k="0,0"].cr.dn').count() == 1, 'biten set kompakt değil');
+  ok(/60 kg × 10/.test(await pg.locator('.set[data-k="0,0"]').innerText()), 'özet satırı yanlış');
+  await pg.locator('.set[data-k="0,0"] .cm').click(); await pg.waitForTimeout(150);
+  eq(await pg.locator('.set.act').getAttribute('data-k'), '0,0'); ok(/Güncelle/.test(await pg.locator('.set.act .ck').innerText()), 'Güncelle yok');
+  await pg.locator('.set.act .ck').click(); await pg.waitForTimeout(150);
+  eq(await pg.locator('.set.act').getAttribute('data-k'), '0,1', 'düzenleme bitince etkin set sıradaki olmalı'); eq(await pg.evaluate(() => db.draft.ex[0].sets[0].done), true, 'Güncelle seti geri almamalı'); eq(pg.errors, []); await pg.ctx.close();
+});
+test('Sonraki Hareket etiketi ve ⋮ menüsü: sıradaki kartta görünür, çekmece hareket adıyla açılır', async () => {
+  const pg = await open(); await pg.evaluate(() => { startDay(db.program[0].id); opn(0); });
+  eq(await pg.locator('.nl').count(), 1); ok(/Sonraki Hareket/.test(await pg.locator('#x1').innerText()), 'etiket sıradaki kartta değil');
+  await pg.locator('#x1 .ib').click(); await pg.waitForTimeout(350);
+  const n = await pg.evaluate(() => db.draft.ex[1].name); ok((await pg.locator('#sb h2').innerText()).includes(n + ' Seçenekleri'), 'çekmece başlığı yanlış');
+  eq(await pg.evaluate(() => db.draft.cur), 0, '⋮ kartı açmamalı'); eq(pg.errors, []); await pg.ctx.close();
+});
+
+
+/* ---------------- Faz 5: Geçmiş / Gelişim / Program ---------------- */
+test('Geçmiş: ay başlıkları, kart özeti (set·hacim·hareket·PR), filtre çipleri, kompakt takvim', async () => {
+  const pg = await open(); await workout(pg, 0); await workout(pg, 1);
+  await pg.evaluate(() => { closeSheet(); const ex = [{ name: 'Bench Press', m: 'Orta Göğüs', note: '', sets: [{ t: 'Ç', w: 75, r: 10, rpe: 0, n: '', at: 0 }] }]; const d = new Date(); d.setMonth(d.getMonth() - 2); const k = ds(d);
+    db.logs.push({ id: 'old1', ts: d.getTime(), date: k, dayId: db.program[0].id, name: 'Push', dur: 3180000, vol: 750, prs: ['Bench Press'], ex }); db.logs.sort((a, b) => a.ts - b.ts); save(); go(2); });
+  await pg.waitForTimeout(300);
+  const r = await pg.evaluate(() => ({ heads: [...document.querySelectorAll('.mh')].map(e => e.textContent), months: new Set(db.logs.map(l => monL(l.date))).size, cards: document.querySelectorAll('#hl .hi').length, first: document.querySelector('#hl .hi').innerText, cal: document.querySelector('.cal').getBoundingClientRect().height, pr: document.querySelectorAll('.pr2').length }));
+  eq(r.heads.length, r.months, 'her ay için bir başlık'); eq(r.cards, 3); ok(/set/.test(r.first) && /kg/.test(r.first) && /hareket/.test(r.first), 'kart özeti eksik: ' + r.first); ok(r.cal < 150, 'takvim kompakt değil: ' + r.cal); eq(r.pr, 1, 'PR rozeti');
+  await pg.locator('.hch .chip', { hasText: 'Pull' }).click(); eq(await pg.locator('#hl .hi').count(), 1, 'Pull filtresi'); await pg.locator('.hch .chip', { hasText: 'Rekorlar' }).click(); eq(await pg.locator('#hl .hi').count(), 1, 'Rekorlar filtresi');
+  await pg.locator('#hl .hi').first().click(); await pg.waitForTimeout(300); ok(/Antrenmanı Sil|Düzenle/.test(await pg.locator('#sb').innerText()), 'detay açılmadı'); eq(pg.errors, []); await pg.ctx.close();
+});
+test('Gelişim: 3 segment, dönem seçici 1RM ve değişimi hesaplar, Kas Hedefleri ve Ölçüler çalışır', async () => {
+  const pg = await open(); await workout(pg, 0);
+  await pg.evaluate(() => { closeSheet(); const d = new Date(); d.setMonth(d.getMonth() - 4); const k = ds(d); const mk = (date, w) => ({ id: 'g' + w, ts: new Date(date + 'T12:00').getTime(), date, dayId: '', name: 'X', dur: 1, vol: w * 10, prs: [], ex: [{ name: 'Bench Press', m: 'Orta Göğüs', note: '', sets: [{ t: 'Ç', w, r: 10, rpe: 0, n: '', at: 0 }] }] }); db.logs.push(mk(k, 40)); db.logs.sort((a, b) => a.ts - b.ts); save(); go(3); });
+  eq(await pg.locator('.seg button').allInnerTexts(), ['Hacim & Güç', 'Kas Hedefleri', 'Ölçüler']);
+  ok(await pg.locator('#ch').count() == 1 && /Tahmini 1RM/.test(await pg.locator('#main').innerText()), 'güç kartı yok');
+  const rm = async () => pg.evaluate(() => document.querySelector('.rm').innerText);
+  await pg.selectOption('select >> nth=0', 'Bench Press'); await pg.selectOption('select >> nth=1', '1'); const a = await rm();
+  await pg.selectOption('select >> nth=1', '0'); const b = await rm(); ok(/\+/.test(b) && !/\+/.test(a), '1 ay: değişim yok, Tümü: artış beklenir → ' + a + ' | ' + b);
+  eq(await pg.evaluate(() => sp), 0);
+  await pg.getByText('Kas Hedefleri', { exact: true }).click(); ok(/Haftalık Kas Setleri/.test(await pg.locator('#main').innerText()) && /Kas Grubu Analizi/.test(await pg.locator('#main').innerText()));
+  await pg.getByText('Ölçüler', { exact: true }).click(); await pg.getByText('+ Ekle').click(); await pg.waitForTimeout(300); ok(/Vücut Ölçüsü/.test(await pg.locator('#sb').innerText()), 'ölçü ekleme paneli açılmadı');
+  await pg.fill('#b_kg', '78.4'); await pg.getByText('Kaydet', { exact: true }).click(); await pg.waitForTimeout(250);
+  eq(await pg.evaluate(() => db.body.at(-1).kg), 78.4); ok(/78\.4/.test(await pg.locator('#main').innerText()), 'kilo özeti güncellenmedi'); eq(pg.errors, []); await pg.ctx.close();
+});
+test('Program: gün sekmeleri, özet, ⋯ menüsü (süperset), + Gün ve + Hareket Ekle', async () => {
+  const pg = await open(); await pg.evaluate(() => go(4));
+  eq(await pg.locator('.pds button').allInnerTexts(), ['Push', 'Pull', 'Legs']);
+  ok(/5 hareket • 16 çalışma seti/.test(await pg.locator('#main').innerText()), 'özet yanlış: ' + await pg.locator('#main').innerText());
+  await pg.locator('.pds button', { hasText: 'Pull' }).click(); eq(await pg.evaluate(() => pd), 1); ok(/Barbell Row/.test(await pg.locator('#main').innerText()), 'Pull günü listelenmedi');
+  await pg.locator('.pxr .ib').first().click(); await pg.waitForTimeout(300); await pg.getByText('Süperset Bağla').click(); await pg.waitForTimeout(250);
+  const ss = await pg.evaluate(() => db.program[1].ex.slice(0, 2).map(e => e.ss)); ok(ss[0] && ss[0] == ss[1], 'süperset bağlanmadı: ' + ss); ok(await pg.locator('.sgrp').count() == 1, 'süperset grubu çizilmedi');
+  await pg.getByText('+ Gün', { exact: true }).click(); eq(await pg.evaluate(() => [db.program.length, pd]), [4, 3], 'yeni gün seçilmedi');
+  await pg.getByText('+ Hareket Ekle').click(); await pg.waitForSelector('#lq'); await pg.fill('#lq', 'barfiks'); await pg.locator('#lbl .lbr[data-n]').first().click(); await pg.waitForTimeout(250);
+  eq(await pg.evaluate(() => db.program[3].ex.length), 1, 'hareket eklenmedi'); eq(pg.errors, []); await pg.ctx.close();
+});
+
+
+/* ---------------- Faz 6: Bitiş özeti + Ayarlar ---------------- */
+test('Bitiş özeti: tam ekran, alt çubuk gizli, metrikler gerçek kayıttan, yeni rekorlar, Özeti Kapat', async () => {
+  const pg = await open(); await workout(pg, 0, 60); await pg.evaluate(() => closeSheet()); await workout(pg, 0, 70); await pg.waitForSelector('#bm svg');
+  eq(await pg.evaluate(() => document.body.classList.contains('fs')), true); eq(await pg.locator('#tb').isVisible(), false, 'alt çubuk görünüyor');
+  const r = await pg.evaluate(() => { const l = db.logs.at(-1); return { vol: Math.round(l.vol).toLocaleString('tr-TR'), sets: l.ex.reduce((a, e) => a + e.sets.filter(s => s.t != 'I').length, 0), prs: l.prs.length, tiles: [...document.querySelectorAll('.sumt b')].map(e => e.innerText), t: document.querySelector('#sb').innerText } });
+  ok(r.prs > 0, 'ikinci antrenman rekor üretmeli'); ok(r.tiles[0].startsWith(r.vol), 'hacim: ' + r.tiles[0] + ' ≠ ' + r.vol); eq(r.tiles[1], String(r.sets)); eq(r.tiles[2], String(r.prs));
+  ok(/Antrenman Tamamlandı/.test(r.t) && /Yeni Rekorlar/.test(r.t) && /Bench Press/.test(r.t) && /Yeni 1RM/.test(r.t), 'özet içeriği eksik');
+  eq(await pg.locator('.sumbar .cta').isVisible(), true, 'Özeti Kapat görünmüyor');
+  await pg.locator('.sumbar .cta').click(); await pg.waitForTimeout(350);
+  eq(await pg.evaluate(() => [document.body.classList.contains('so'), document.body.classList.contains('fs')]), [false, false]); eq(await pg.locator('#tb').isVisible(), true, 'kapatınca alt çubuk dönmedi'); eq(pg.errors, []); await pg.ctx.close();
+});
+test('Ayarlar: gruplu liste, birim/anahtar/dinlenme değişir ve panel açık kalır, sürüm görünür, ‹ ile kapanır', async () => {
+  const pg = await open(); await pg.evaluate(() => openSettings()); await pg.waitForTimeout(350);
+  eq(await pg.evaluate(() => document.body.classList.contains('fs')), true); eq(await pg.locator('#tb').isVisible(), false);
+  const g = await pg.locator('#sb .gt').allInnerTexts(); for (const k of ['Antrenman', 'Veri & Yedekleme', 'Uygulama']) ok(g.some(x => x.includes(k)), 'grup yok: ' + k);
+  const t = await pg.locator('#sb').innerText(); for (const k of ['Ağırlık Birimi', 'Varsayılan Dinlenme', 'Yardımcı Kas %50 Katkısı', 'Strong / Hevy CSV İçe Aktar', 'Yedeği Dışa Aktar (JSON)', 'Yedek Yükle']) ok(t.includes(k), 'satır yok: ' + k);
+  ok(t.includes(await pg.evaluate(() => APP_VER)), 'sürüm yazmıyor');
+  await pg.locator('#sb .seg.sgm button', { hasText: /^lb$/ }).click(); await pg.waitForTimeout(200);
+  eq(await pg.evaluate(() => [db.settings.unit, document.body.classList.contains('so'), document.body.classList.contains('fs'), SO]), ['lb', true, true, 1], 'birim değişince ayarlar kapandı');
+  await pg.locator('#sb .seg.sgm button', { hasText: /^kg$/ }).click(); await pg.waitForTimeout(150);
+  const inc0 = await pg.evaluate(() => !!db.settings.incSec); await pg.locator('#sb .swr').click(); await pg.waitForTimeout(150); eq(await pg.evaluate(() => !!db.settings.incSec), !inc0, 'anahtar çalışmadı');
+  await pg.locator('#sb select.lsel').first().selectOption('120'); eq(await pg.evaluate(() => db.settings.rest), 120);
+  await pg.locator('#sb .back').click(); await pg.waitForTimeout(350); eq(await pg.evaluate(() => [document.body.classList.contains('so'), SO]), [false, 0]); eq(await pg.locator('#tb').isVisible(), true); eq(pg.errors, []); await pg.ctx.close();
+});
+
+
+/* ---------------- Faz 7: veri koruma ve çevrimdışı ---------------- */
+test('eski kullanıcı verisi (v5 + yarım kalan taslak) açılışta korunur, v6\'ya taşınır, tüm sekmeler hatasız', async () => {
+  const set = (t, w, r, done) => ({ t, w, r, rpe: done ? 2 : 0, done, at: done ? 1 : undefined });
+  const v5 = JSON.stringify({ v: 5, program: [{ id: 'p1', name: 'Push', ex: [{ id: 'e1', name: 'Bench Press', sets: 3, min: 8, max: 12, m: 'Orta Göğüs' }, { id: 'e2', name: 'Lateral Raise', sets: 3, min: 12, max: 15, m: 'Yan Omuz' }] }],
+    logs: [{ id: 'l1', ts: Date.now() - 864e5, date: new Date(Date.now() - 864e5).toISOString().slice(0, 10), dayId: 'p1', name: 'Push', dur: 3e6, vol: 1800, prs: [], feel: 4, ex: [{ name: 'Bench Press', m: 'Orta Göğüs', note: 'iyi', sets: [{ t: 'Ç', w: 60, r: 10, rpe: 2, n: '', at: 0 }, { t: 'Ç', w: 60, r: 10, rpe: 2, n: '', at: 0 }, { t: 'Ç', w: 60, r: 10, rpe: 2, n: '', at: 0 }] }] }],
+    body: [{ d: '2026-11-01', kg: 80 }], custom: [{ name: 'Benim Hareketim', m: 'Lat' }], settings: { rest: 120, unit: 'lb', goal: 4, mg: { 'Göğüs': 10, 'Sırt': 14, 'Omuz': 12, 'Kol': 10, 'Bacak': 14, 'Karın': 8 }, lastExport: Date.now() - 864e5 },
+    draft: { dayId: 'p1', name: 'Push', start: Date.now() - 60000, rest: 0, cur: 0, ex: [{ name: 'Bench Press', m: 'Orta Göğüs', fin: false, min: 8, max: 12, note: '', ls: 0, sets: [set('Ç', 60, 10, true), set('Ç', '', '', false), set('Ç', '', '', false)] }] } });
+  const pg = await open({ seed: v5 });
+  const r = await pg.evaluate(() => ({ v: db.v, logs: db.logs.length, note: db.logs[0].ex[0].note, unit: db.settings.unit, rest: db.settings.rest, custom: db.custom.length, body: db.body.length, pr: [db.program[0].ex[0].rest, db.program[0].ex[0].ss], inc: db.settings.incSec, act: document.body.classList.contains('act'), sets: document.querySelectorAll('.set').length, actK: document.querySelector('.set.act') && document.querySelector('.set.act').dataset.k }));
+  eq(r.v, 6); eq(r.logs, 1); eq(r.note, 'iyi'); eq(r.unit, 'lb'); eq(r.rest, 120); eq(r.custom, 1); eq(r.body, 1); eq(r.pr, [0, '']); eq(r.inc, false); eq(r.act, true, 'taslak devam etmedi'); eq(r.sets, 3); eq(r.actK, '0,1', 'etkin set yarım kalan taslaktan devam etmeli');
+  await pg.evaluate(() => { db.draft = null; save(); });
+  for (const [tab, seg] of [[0], [1], [2], [3, 'vol'], [3, 'mus'], [3, 'body'], [4]]) { await pg.evaluate(([i, s]) => { if (s) sgm = s; go(i); }, [tab, seg]); await pg.waitForTimeout(120); ok(await pg.locator('#main').innerText() != '', 'boş ekran: ' + tab); }
+  await pg.evaluate(() => openSettings()); await pg.waitForTimeout(250); await pg.evaluate(() => closeSheet()); eq(pg.errors, []); await pg.ctx.close();
+});
+test('çevrimdışı: heykel görseli önbellekte, antrenman başlatılıp bitirilir ve yenilemede veri kalır', async () => {
+  const pg = await open({ sw: true }); await pg.evaluate(() => navigator.serviceWorker.ready); await pg.waitForTimeout(900);
+  const cached = await pg.evaluate(async () => !!(await caches.match('body-base.webp'))); ok(cached, 'body-base.webp service worker önbelleğinde yok (dosya depoda mı?)');
+  await pg.ctx.setOffline(true); await pg.reload(); await pg.waitForSelector('#main .card');
+  await workout(pg, 0, 65, 8); await pg.waitForSelector('#bm svg'); eq(await pg.evaluate(() => db.logs.length), 1);
+  await pg.reload(); await pg.waitForSelector('#main .card'); eq(await pg.evaluate(() => db.logs.length), 1, 'yenilemeden sonra veri kayboldu');
+  eq(await pg.evaluate(() => document.querySelector('.wk .wd.dn') != null), true, 'haftalık şerit kaydı göstermiyor'); eq(pg.errors, []); await pg.ctx.close();
 });
 
 /* ---------------- çalıştırıcı ---------------- */
